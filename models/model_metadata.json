@@ -1,0 +1,209 @@
+{
+  "run_id": "20261202T170345Z",
+  "selected_algorithm": "LogisticRegression",
+  "trained_at_utc": "2026-12-02T17:04:26.287106+00:00",
+  "dataset_sha256": "A5C31E38BD7FAFC9BC333884EB181B06B41B8E5E488E8F7CCB27199FB3BE7659",
+  "dataset_dimensions": {
+    "total_records": 1470,
+    "total_columns": 35,
+    "train_records": 1176,
+    "test_records": 294
+  },
+  "included_features": [
+    "BusinessTravel",
+    "DailyRate",
+    "Department",
+    "DistanceFromHome",
+    "Education",
+    "EducationField",
+    "EnvironmentSatisfaction",
+    "HourlyRate",
+    "JobInvolvement",
+    "JobLevel",
+    "JobRole",
+    "JobSatisfaction",
+    "MonthlyIncome",
+    "MonthlyRate",
+    "NumCompaniesWorked",
+    "OverTime",
+    "PercentSalaryHike",
+    "PerformanceRating",
+    "RelationshipSatisfaction",
+    "StockOptionLevel",
+    "TotalWorkingYears",
+    "TrainingTimesLastYear",
+    "WorkLifeBalance",
+    "YearsAtCompany",
+    "YearsInCurrentRole",
+    "YearsSinceLastPromotion",
+    "YearsWithCurrManager"
+  ],
+  "excluded_features": [
+    "EmployeeNumber",
+    "EmployeeCount",
+    "Over18",
+    "StandardHours",
+    "Gender",
+    "Age",
+    "MaritalStatus"
+  ],
+  "engineered_features_retained": true,
+  "hyperparameters": {
+    "C": 0.5,
+    "class_weight": null,
+    "solver": "lbfgs"
+  },
+  "cv_metrics": {
+    "model": "LogisticRegression",
+    "stage": "Tuned CV (5-Fold)",
+    "accuracy_mean": 0.8861,
+    "accuracy_std": 0.0112,
+    "balanced_accuracy_mean": 0.6984,
+    "balanced_accuracy_std": 0.0305,
+    "precision_mean": 0.7672,
+    "precision_std": 0.0499,
+    "recall_mean": 0.4211,
+    "recall_std": 0.06,
+    "f1_mean": 0.5422,
+    "f1_std": 0.0609,
+    "roc_auc_mean": 0.8411,
+    "roc_auc_std": 0.0187,
+    "average_precision_mean": 0.6494,
+    "average_precision_std": 0.0352
+  },
+  "held_out_test_metrics": {
+    "at_default_0_50": {
+      "threshold": 0.5,
+      "accuracy": 0.8673,
+      "balanced_accuracy": 0.6626,
+      "precision": 0.6538,
+      "recall": 0.3617,
+      "f1": 0.4658,
+      "specificity": 0.9636,
+      "roc_auc": 0.8011,
+      "average_precision": 0.5815,
+      "trapezoidal_pr_auc": 0.5765,
+      "brier_score": 0.1012,
+      "tp": 17,
+      "tn": 238,
+      "fp": 9,
+      "fn": 30,
+      "confusion_matrix": [
+        [
+          238,
+          9
+        ],
+        [
+          30,
+          17
+        ]
+      ],
+      "classification_report": {
+        "No (0)": {
+          "precision": 0.8880597014925373,
+          "recall": 0.9635627530364372,
+          "f1-score": 0.9242718446601942,
+          "support": 247.0
+        },
+        "Yes (1)": {
+          "precision": 0.6538461538461539,
+          "recall": 0.3617021276595745,
+          "f1-score": 0.4657534246575342,
+          "support": 47.0
+        },
+        "accuracy": 0.8673469387755102,
+        "macro avg": {
+          "precision": 0.7709529276693456,
+          "recall": 0.6626324403480058,
+          "f1-score": 0.6950126346588642,
+          "support": 294.0
+        },
+        "weighted avg": {
+          "precision": 0.8506173996579114,
+          "recall": 0.8673469387755102,
+          "f1-score": 0.8509712809182723,
+          "support": 294.0
+        }
+      }
+    },
+    "at_optimized_threshold": {
+      "threshold": 0.37,
+      "accuracy": 0.8639,
+      "balanced_accuracy": 0.7037,
+      "precision": 0.5946,
+      "recall": 0.4681,
+      "f1": 0.5238,
+      "specificity": 0.9393,
+      "roc_auc": 0.8011,
+      "average_precision": 0.5815,
+      "trapezoidal_pr_auc": 0.5765,
+      "brier_score": 0.1012,
+      "tp": 22,
+      "tn": 232,
+      "fp": 15,
+      "fn": 25,
+      "confusion_matrix": [
+        [
+          232,
+          15
+        ],
+        [
+          25,
+          22
+        ]
+      ],
+      "classification_report": {
+        "No (0)": {
+          "precision": 0.9027237354085603,
+          "recall": 0.9392712550607287,
+          "f1-score": 0.9206349206349206,
+          "support": 247.0
+        },
+        "Yes (1)": {
+          "precision": 0.5945945945945946,
+          "recall": 0.46808510638297873,
+          "f1-score": 0.5238095238095238,
+          "support": 47.0
+        },
+        "accuracy": 0.8639455782312925,
+        "macro avg": {
+          "precision": 0.7486591650015775,
+          "recall": 0.7036781807218537,
+          "f1-score": 0.7222222222222222,
+          "support": 294.0
+        },
+        "weighted avg": {
+          "precision": 0.8534649952104093,
+          "recall": 0.8639455782312925,
+          "f1-score": 0.8571968469927653,
+          "support": 294.0
+        }
+      }
+    }
+  },
+  "classification_threshold": 0.37,
+  "calibration_method": "none (raw probabilities)",
+  "calibration_summary": {
+    "method_evaluated": "sigmoid (Platt scaling via 5-fold CalibratedClassifierCV)",
+    "uncalibrated_oof_brier": 0.0905,
+    "calibrated_oof_brier": 0.0923,
+    "uncalibrated_oof_ap": 0.646,
+    "calibrated_oof_ap": 0.6465,
+    "calibration_adopted": false,
+    "calibration_method_final": "none (raw probabilities)",
+    "notes": "Uncalibrated probabilities retained because sigmoid calibration did not yield a net improvement in Brier score and Average Precision."
+  },
+  "random_seed": 42,
+  "serialization_verified": true,
+  "package_versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0",
+    "streamlit": "1.68.0",
+    "plotly": "7.2.0",
+    "seaborn": "0.13.2",
+    "matplotlib": "3.11.2",
+    "shap": "0.54.1"
+  }
+}

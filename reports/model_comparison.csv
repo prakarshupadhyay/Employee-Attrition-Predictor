@@ -1,0 +1,8 @@
+model,threshold,is_selected_champion,accuracy,balanced_accuracy,precision,recall,f1,specificity,roc_auc,average_precision,trapezoidal_pr_auc,brier_score,tp,tn,fp,fn
+DummyClassifier,0.5,False,0.8401,0.5,0.0,0.0,0.0,1.0,0.5,0.1599,0.5799,0.1599,0,247,0,47
+LogisticRegression,0.5,True,0.8673,0.6626,0.6538,0.3617,0.4658,0.9636,0.8011,0.5815,0.5765,0.1012,17,238,9,30
+LogisticRegression (Optimized Threshold),0.37,True,0.8639,0.7037,0.5946,0.4681,0.5238,0.9393,0.8011,0.5815,0.5765,0.1012,22,232,15,25
+DecisionTree,0.5,False,0.6837,0.6222,0.2604,0.5319,0.3497,0.7126,0.6892,0.3028,0.3182,0.1973,25,176,71,22
+RandomForest,0.5,False,0.8367,0.541,0.4545,0.1064,0.1724,0.9757,0.7804,0.4388,0.4317,0.112,5,241,6,42
+GradientBoosting,0.5,False,0.8503,0.5664,0.6364,0.1489,0.2414,0.9838,0.8049,0.4986,0.4902,0.1069,7,243,4,40
+KNeighbors,0.5,False,0.8469,0.5213,1.0,0.0426,0.0816,1.0,0.6888,0.3383,0.3326,0.1238,2,247,0,45

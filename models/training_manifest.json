@@ -1,0 +1,10 @@
+{
+  "run_id": "20261202T170345Z",
+  "dataset_path": "data/raw/WA_Fn-UseC_-HR-Employee-Attrition.csv",
+  "dataset_sha256": "A5C31E38BD7FAFC9BC333884EB181B06B41B8E5E488E8F7CCB27199FB3BE7659",
+  "split_manifest_path": "data/processed/split_manifest.json",
+  "best_model_path": "models/best_model.joblib",
+  "champion_algorithm": "LogisticRegression",
+  "optimized_threshold": 0.37,
+  "serialization_verified": true
+}

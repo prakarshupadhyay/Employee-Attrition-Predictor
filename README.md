@@ -1,279 +1,83 @@
-# Employee-Attrition-Predictor
+# AttritionAI — Employee Attrition Intelligence (Project ID: 104)
 
-Welcome to the **Employee Attrition Predictor** repository! This project focuses on analyzing employee data and building machine learning models to predict employee attrition. By identifying patterns and factors associated with employee turnover, the project aims to provide useful insights that can support employee retention analysis.
+An academic HR workforce analytics and supervised machine learning decision-support project built on the IBM HR Analytics Employee Attrition & Performance dataset.
 
-## Project Overview
+> **Educational Disclaimer:** This application is an educational decision-support demonstration, not a production HR or employment decision system. Model predictions reflect statistical patterns learned from historical data and must not be used as the sole basis for employment decisions.
 
-Employee attrition is an important organizational challenge because employee turnover can affect productivity, team continuity, recruitment effort, training requirements, and overall workforce stability.
+## Current Project Status
 
-This project analyzes historical employee data to identify patterns associated with attrition and develops predictive models that estimate whether an employee is likely to leave or stay. The project combines exploratory data analysis, machine learning, model evaluation, explainability, and an interactive application.
+- **Phase 1 (Complete):** Legacy audit, canonical dataset verification, clean repository foundation, and minimal Streamlit overview dashboard (`app.py`).
+- **Phase 2 (Complete):** Full exploratory data analysis (`src/eda.py`), leakage-safe preprocessing & feature engineering (`src/preprocessing.py`, `src/feature_engineering.py`), multi-model 5-fold cross-validation & tuning (`src/train.py`), calibration & threshold optimization, held-out evaluation & demographic fairness audit (`src/evaluate.py`), and single/batch prediction engine (`src/predict.py`).
+- **Phase 3 (Planned — Not Yet Implemented):** Multipage Streamlit dashboard (`pages/`), interactive employee prediction forms, bulk CSV upload UI, and interactive SHAP explainability visualizations.
 
-## Dataset
+## Dataset Description & Attribution
 
-The dataset used in this project will contain employee-related attributes such as demographics, job information, compensation, satisfaction, work conditions, and tenure-related features. Example features may include:
+- **File:** `data/raw/WA_Fn-UseC_-HR-Employee-Attrition.csv` (`1,470` employee records × `35` columns; `237` `Yes` [`16.12%`] / `1,233` `No` [`83.88%`]; `0` missing values; `0` duplicate rows).
+- **Attribution:** IBM HR Analytics Employee Attrition & Performance dataset (fictional dataset attributed to IBM Watson Analytics; public distribution via Kaggle at `https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset`).
+- **Redistribution Note:** Because this dataset is already tracked in the repository and sourced from a third-party public distribution whose primary IBM license terms are not bundled in the repository, verify applicable Kaggle/IBM redistribution terms before making a public repository mirror.
 
-- Age
-- Department
-- Job Role
-- Monthly Income
-- Job Level
-- Job Satisfaction
-- Job Involvement
-- Overtime
-- Work-Life Balance
-- Years at Company
-- Years Since Last Promotion
-- Distance From Home
-- Education
-- Business Travel
-- Environment Satisfaction
+## Implemented Capabilities (Phases 1 & 2)
 
-The target variable is **Attrition**, which indicates whether an employee left the organization (`Yes`) or stayed (`No`). The final feature set will be confirmed after data-quality checks and exploratory analysis.
+- **Data Validation (`src/data_loader.py`, `src/data_validator.py`):** Read-only CSV ingestion, SHA-256 verification, schema/constant/identifier checks, and JSON/Markdown audit reporting.
+- **Exploratory Data Analysis (`src/eda.py`):** Separates full-dataset descriptive counts from training-split (`n = 1,176`) univariate, bivariate, correlation, and Cramér's V analyses with 7 charts saved under `reports/figures/eda/`.
+- **Leakage-Safe Preprocessing & Feature Engineering (`src/preprocessing.py`, `src/feature_engineering.py`):** Stratified 80/20 split (`random_state=42`), exclusion of constant/identifier columns (`EmployeeNumber`, `EmployeeCount`, `StandardHours`, `Over18`) and sensitive demographic columns (`Gender`, `Age`, `MaritalStatus`) from model inputs, plus training-CV-validated tenure ratios (`27` -> `31` raw/engineered -> `49` encoded features).
+- **Training, Tuning, Calibration & Thresholding (`src/train.py`):** 5-fold `StratifiedKFold` CV across 6 classifiers (`DummyClassifier`, `LogisticRegression`, `DecisionTree`, `RandomForest`, `GradientBoosting`, `KNeighbors`), bounded `GridSearchCV`/`RandomizedSearchCV` optimizing `average_precision`, sigmoid calibration check, and training-OOF F1 threshold optimization.
+- **Evaluation, Interpretability & Fairness (`src/evaluate.py`):** Single-pass held-out test (`n = 294`) evaluation, 7 diagnostic charts under `reports/figures/models/`, train-val permutation importance (`reports/feature_importance.csv`), and demographic group audit (`reports/fairness_analysis.json`).
+- **Prediction Engine (`src/predict.py`):** Single-record and row-order-preserving batch predictions with explicit input validation, saved decision threshold (`0.37`), and illustrative presentation risk bands (`Low < 0.30`, `Moderate 0.30-<0.60`, `High >= 0.60`).
+- **Streamlit Foundation (`app.py`):** Dark-navy and indigo workforce overview dashboard with read-only model artifact status (never triggers training on page load).
 
-## Business Intelligence (BI) Analysis
+## Evaluation Results Summary (Run `20261202T170345Z`)
 
-### 1. Data Exploration and Visualization
+- **Selected Champion (strictly via 5-Fold Training CV Average Precision):** `LogisticRegression` (`C=0.5`, `class_weight=None`, `solver='lbfgs'`)
+  - **5-Fold Training CV:** Average Precision `0.6494 ± 0.0352`, ROC-AUC `0.8411 ± 0.0187`, Accuracy `0.8861 ± 0.0112`, F1 `0.5422`
+  - **Calibration:** Raw probabilities retained (Train OOF Brier `0.0905` vs. Sigmoid OOF Brier `0.0923`)
+  - **Optimized Threshold (Train OOF Max F1):** `0.37` (vs. default `0.50`)
+- **Held-Out Test Set (`n = 294`, `47 Yes / 247 No`, Evaluated Once):**
+  - At `0.50`: Accuracy `0.8673`, Balanced Accuracy `0.6626`, Precision `0.6538`, Recall `0.3617`, F1 `0.4658`, ROC-AUC `0.8011`, Average Precision `0.5815`, Brier `0.1012`
+  - At `0.37`: Accuracy `0.8639`, Balanced Accuracy `0.7037`, Precision `0.5946`, Recall `0.4681`, F1 `0.5238`, Specificity `0.9393`, ROC-AUC `0.8011`, Average Precision `0.5815`, Brier `0.1012`
 
-- Create visualizations and dashboards to understand employee attrition patterns.
-- Analyze attrition across departments, job roles, overtime status, satisfaction levels, and other relevant employee attributes.
-- Identify groups and patterns associated with higher or lower observed attrition rates in the available dataset.
+For viva-ready academic explanations of every concept, see [reports/academic_ml_methodology.md](reports/academic_ml_methodology.md).
 
-### 2. Descriptive Analytics
+## Installation & Execution
 
-- Summarize the distribution of employee attrition.
-- Analyze the relationship between attrition and factors such as job satisfaction, workload, compensation, career growth, and tenure.
-- Generate charts and summary statistics that make the dataset easier to interpret.
+### Prerequisites
+- **Python:** `3.11+` recommended (verified in this workspace on **Python `3.13.14`**).
 
-### 3. Predictive Analytics
+### Setup (Windows PowerShell)
 
-- Develop machine learning models to estimate the likelihood of employee attrition.
-- Compare multiple classification algorithms using appropriate evaluation metrics.
-- Provide model explanations to understand which features contribute to predictions.
-
-## Machine Learning Model
-
-### 1. Data Preprocessing
-
-- Inspect data types, missing values, duplicate records, and inconsistent values.
-- Separate input features from the target variable.
-- Encode categorical variables and scale numerical features where appropriate.
-- Use a reusable preprocessing pipeline to keep training and prediction transformations consistent.
-
-### 2. Feature Engineering
-
-- Review existing employee attributes and determine which features are suitable for model training.
-- Evaluate whether derived features can improve the representation of employee tenure, compensation, satisfaction, or workload.
-- Check for data leakage and remove features that would not be legitimately available at prediction time.
-
-### 3. Model Training and Evaluation
-
-The project will evaluate multiple classification models, including:
-
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- XGBoost (optional)
-
-Model performance will be evaluated using:
-
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- ROC-AUC
-- Confusion Matrix
-
-Because attrition data can be imbalanced, accuracy will not be used as the only evaluation measure.
-
-### 4. Model Explainability
-
-- Analyze feature importance for supported models.
-- Use model coefficients where appropriate.
-- Use SHAP explanations if included in the final implementation.
-- Present explanations as indicators of model behavior rather than proof that a feature caused an employee to leave.
-
-### 5. Application Integration
-
-- Save the trained model using Joblib.
-- Integrate the model into a Streamlit application.
-- Allow users to enter employee attributes and receive an attrition prediction.
-- Display relevant prediction information and model explanations.
-- Provide analytical charts and model-performance information through the application.
-
-## Real-World Scenarios and Potential Impact
-
-### 1. Proactive Retention Analysis
-
-The application can help organizations identify patterns associated with employee attrition so that HR teams can investigate relevant workplace factors earlier.
-
-Possible areas for follow-up may include workload, employee satisfaction, career development, compensation, and other factors represented in the dataset.
-
-### 2. Strategic Workforce Planning
-
-Attrition analysis can support broader workforce planning by helping decision-makers understand historical turnover patterns across departments, roles, and employee groups.
-
-### 3. Continuous Improvement
-
-The project can be extended by incorporating newer data, monitoring model performance, retraining models periodically, and evaluating whether the model continues to generalize to new employee records.
-
-### 4. Future Real-Time Extension
-
-A future version could connect the application to an organizational HR data source and update predictions as new records become available. Any such implementation would require appropriate access controls, privacy protection, data validation, monitoring, and governance.
-
-## Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Programming Language | Python |
-| Data Analysis | Pandas, NumPy |
-| Data Visualization | Matplotlib, Seaborn |
-| Machine Learning | Scikit-learn |
-| Model Explainability | SHAP (optional/planned) |
-| Model Persistence | Joblib |
-| Interactive Application | Streamlit |
-| Development | Jupyter Notebook, VS Code |
-| Version Control | Git, GitHub |
-
-## Installation
-
-To set up the project environment, follow these steps:
-
-### 1. Clone the repository
-
-```bash
+```powershell
 git clone <YOUR_GITHUB_REPOSITORY_URL>
-```
-
-### 2. Navigate to the project directory
-
-```bash
 cd Employee-Attrition-Predictor
-```
 
-### 3. Create and activate a virtual environment (recommended)
-
-**Windows:**
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 4. Install the required dependencies
-
-```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-## Important Libraries
+*(On macOS/Linux, activate with `source .venv/bin/activate` and run `python -m ...`.)*
 
-The main libraries used in the project are:
+### Commands
 
-- `pandas` — data loading, cleaning, transformation, and analysis.
-- `numpy` — numerical operations and array-based processing.
-- `matplotlib` — data visualization.
-- `seaborn` — statistical and exploratory visualizations.
-- `scikit-learn` — preprocessing, model training, pipelines, and evaluation.
-- `joblib` — saving and loading the trained machine learning model.
-- `streamlit` — building the interactive web application.
-- `jupyter` — notebook-based development and analysis.
-- `shap` — model explainability, where included.
+```powershell
+# 1. Run automated test suite (26 tests)
+.\.venv\Scripts\python.exe -m pytest -v
 
-You can also install the core dependencies directly with:
+# 2. Run Exploratory Data Analysis
+.\.venv\Scripts\python.exe -m src.eda
 
-```bash
-pip install pandas numpy matplotlib seaborn scikit-learn joblib streamlit jupyter shap
+# 3. Run full ML training, tuning, calibration, and held-out evaluation
+.\.venv\Scripts\python.exe -m src.train
+
+# 4. Run single & batch prediction demonstration on held-out records
+.\.venv\Scripts\python.exe -m src.predict --demo
+
+# 5. Launch the Phase 1/2 Streamlit foundation dashboard
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-## Project Structure
+## Known Limitations
 
-```text
-Employee-Attrition-Predictor/
-│
-├── data/
-│   └── employee_data.csv
-│
-├── notebooks/
-│   └── employee_attrition.ipynb
-│
-├── src/
-│   ├── preprocessing.py
-│   ├── train.py
-│   └── predict.py
-│
-├── models/
-│   └── attrition_model.pkl
-│
-├── app/
-│   └── app.py
-│
-├── images/
-│   └── graphs/
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-## Running the Project
-
-### Notebook
-
-Open the notebook below to perform data inspection, exploratory data analysis, preprocessing, model training, and evaluation during development:
-
-```text
-notebooks/employee_attrition.ipynb
-```
-
-### Streamlit Application
-
-After the model and application have been implemented, run:
-
-```bash
-streamlit run app/app.py
-```
-
-The terminal will provide the local URL for the application.
-
-## Results
-
-The `results/` directory can be used to store project outputs such as:
-
-- Exploratory data analysis plots
-- Model comparison results
-- Confusion matrices
-- Feature importance charts
-- Explainability visualizations
-- Application screenshots
-
-Final model-performance values will be added after the training and evaluation stages are completed.
-
-### Model Comparison
-
-| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Logistic Regression | TBD | TBD | TBD | TBD | TBD |
-| Decision Tree | TBD | TBD | TBD | TBD | TBD |
-| Random Forest | TBD | TBD | TBD | TBD | TBD |
-| XGBoost (Optional) | TBD | TBD | TBD | TBD | TBD |
-
-## Responsible Use
-
-This project is intended for educational, analytical, and decision-support purposes. Predictions represent patterns learned from the available training data and should not be treated as certainty about an individual employee.
-
-Employee-related data can be sensitive. A production implementation should consider privacy, access control, data governance, model monitoring, bias evaluation, and appropriate human oversight. Model predictions should not be used as the sole basis for employment decisions.
-
-## Contributing
-
-Contributions that improve the project are welcome. Suggestions, bug reports, documentation improvements, and feature enhancements can be submitted through GitHub issues or pull requests.
-
-## License
-
-This project is intended primarily for educational and portfolio use. Add an appropriate open-source license before public distribution if required.
+- **Small Synthetic Benchmark Dataset:** `1,470` records from a single fictional organization limit real-world generalizability.
+- **Class Imbalance (16.12% Positive):** Minority-class precision/recall metrics carry higher variance across smaller subgroups.
+- **Correlation vs. Causation:** Statistical associations and feature importances do not imply causal drivers of employee attrition.
+- **Fairness Boundaries:** Excluding `Gender`, `Age`, and `MaritalStatus` from model inputs does not eliminate proxy correlations (such as tenure or compensation); any demographic comparison requires careful human review.

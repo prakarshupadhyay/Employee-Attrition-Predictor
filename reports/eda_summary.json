@@ -1,0 +1,711 @@
+{
+  "generated_at_utc": "2026-12-02T17:01:25.543446+00:00",
+  "full_dataset_overview": {
+    "filename": "WA_Fn-UseC_-HR-Employee-Attrition.csv",
+    "sha256": "A5C31E38BD7FAFC9BC333884EB181B06B41B8E5E488E8F7CCB27199FB3BE7659",
+    "total_records": 1470,
+    "total_columns": 35,
+    "total_missing_cells": 0,
+    "duplicate_rows": 0,
+    "constant_columns": [
+      "EmployeeCount",
+      "Over18",
+      "StandardHours"
+    ],
+    "yes_count": 237,
+    "no_count": 1233,
+    "attrition_rate_pct": 16.12,
+    "retained_rate_pct": 83.88,
+    "imbalance_ratio": 5.2
+  },
+  "training_partition_overview": {
+    "random_state": 42,
+    "train_records": 1176,
+    "test_records": 294,
+    "train_distribution": {
+      "yes_1": 190,
+      "no_0": 986,
+      "attrition_rate_pct": 16.16
+    }
+  },
+  "training_univariate": {
+    "numeric_summary": {
+      "Age": {
+        "count": 1176,
+        "mean": 37.0,
+        "std": 9.18,
+        "min": 18.0,
+        "q25": 30.0,
+        "median": 36.0,
+        "q75": 43.0,
+        "max": 60.0,
+        "skewness": 0.404
+      },
+      "MonthlyIncome": {
+        "count": 1176,
+        "mean": 6544.02,
+        "std": 4653.74,
+        "min": 1009.0,
+        "q25": 2948.0,
+        "median": 5004.5,
+        "q75": 8420.5,
+        "max": 19973.0,
+        "skewness": 1.333
+      },
+      "TotalWorkingYears": {
+        "count": 1176,
+        "mean": 11.36,
+        "std": 7.8,
+        "min": 0.0,
+        "q25": 6.0,
+        "median": 10.0,
+        "q75": 15.0,
+        "max": 40.0,
+        "skewness": 1.104
+      },
+      "YearsAtCompany": {
+        "count": 1176,
+        "mean": 7.05,
+        "std": 6.09,
+        "min": 0.0,
+        "q25": 3.0,
+        "median": 5.0,
+        "q75": 10.0,
+        "max": 37.0,
+        "skewness": 1.733
+      },
+      "DistanceFromHome": {
+        "count": 1176,
+        "mean": 9.36,
+        "std": 8.18,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 7.0,
+        "q75": 14.0,
+        "max": 29.0,
+        "skewness": 0.928
+      },
+      "JobSatisfaction": {
+        "count": 1176,
+        "mean": 2.72,
+        "std": 1.11,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "q75": 4.0,
+        "max": 4.0,
+        "skewness": -0.326
+      },
+      "EnvironmentSatisfaction": {
+        "count": 1176,
+        "mean": 2.72,
+        "std": 1.09,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "q75": 4.0,
+        "max": 4.0,
+        "skewness": -0.328
+      },
+      "WorkLifeBalance": {
+        "count": 1176,
+        "mean": 2.76,
+        "std": 0.72,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "q75": 3.0,
+        "max": 4.0,
+        "skewness": -0.57
+      },
+      "JobLevel": {
+        "count": 1176,
+        "mean": 2.08,
+        "std": 1.09,
+        "min": 1.0,
+        "q25": 1.0,
+        "median": 2.0,
+        "q75": 3.0,
+        "max": 5.0,
+        "skewness": 0.979
+      }
+    },
+    "overtime_distribution": {
+      "counts": {
+        "No": 836,
+        "Yes": 340
+      },
+      "percentages": {
+        "No": 71.09,
+        "Yes": 28.91
+      }
+    }
+  },
+  "training_bivariate_and_multivariate": {
+    "bivariate_tables": {
+      "Department": [
+        {
+          "group": "Sales",
+          "sample_size": 364,
+          "attrition_count": 76,
+          "attrition_rate_pct": 20.88,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Human Resources",
+          "sample_size": 48,
+          "attrition_count": 10,
+          "attrition_rate_pct": 20.83,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Research & Development",
+          "sample_size": 764,
+          "attrition_count": 104,
+          "attrition_rate_pct": 13.61,
+          "small_sample_warning": false
+        }
+      ],
+      "JobRole": [
+        {
+          "group": "Sales Representative",
+          "sample_size": 60,
+          "attrition_count": 25,
+          "attrition_rate_pct": 41.67,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Laboratory Technician",
+          "sample_size": 215,
+          "attrition_count": 58,
+          "attrition_rate_pct": 26.98,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Human Resources",
+          "sample_size": 41,
+          "attrition_count": 10,
+          "attrition_rate_pct": 24.39,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Sales Executive",
+          "sample_size": 273,
+          "attrition_count": 49,
+          "attrition_rate_pct": 17.95,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Research Scientist",
+          "sample_size": 220,
+          "attrition_count": 29,
+          "attrition_rate_pct": 13.18,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Manufacturing Director",
+          "sample_size": 113,
+          "attrition_count": 7,
+          "attrition_rate_pct": 6.19,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Manager",
+          "sample_size": 83,
+          "attrition_count": 5,
+          "attrition_rate_pct": 6.02,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Healthcare Representative",
+          "sample_size": 108,
+          "attrition_count": 6,
+          "attrition_rate_pct": 5.56,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Research Director",
+          "sample_size": 63,
+          "attrition_count": 1,
+          "attrition_rate_pct": 1.59,
+          "small_sample_warning": false
+        }
+      ],
+      "OverTime": [
+        {
+          "group": "Yes",
+          "sample_size": 340,
+          "attrition_count": 97,
+          "attrition_rate_pct": 28.53,
+          "small_sample_warning": false
+        },
+        {
+          "group": "No",
+          "sample_size": 836,
+          "attrition_count": 93,
+          "attrition_rate_pct": 11.12,
+          "small_sample_warning": false
+        }
+      ],
+      "BusinessTravel": [
+        {
+          "group": "Travel_Frequently",
+          "sample_size": 225,
+          "attrition_count": 57,
+          "attrition_rate_pct": 25.33,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Travel_Rarely",
+          "sample_size": 828,
+          "attrition_count": 124,
+          "attrition_rate_pct": 14.98,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Non-Travel",
+          "sample_size": 123,
+          "attrition_count": 9,
+          "attrition_rate_pct": 7.32,
+          "small_sample_warning": false
+        }
+      ],
+      "JobSatisfaction": [
+        {
+          "group": "1",
+          "sample_size": 240,
+          "attrition_count": 53,
+          "attrition_rate_pct": 22.08,
+          "small_sample_warning": false
+        },
+        {
+          "group": "2",
+          "sample_size": 216,
+          "attrition_count": 38,
+          "attrition_rate_pct": 17.59,
+          "small_sample_warning": false
+        },
+        {
+          "group": "3",
+          "sample_size": 354,
+          "attrition_count": 58,
+          "attrition_rate_pct": 16.38,
+          "small_sample_warning": false
+        },
+        {
+          "group": "4",
+          "sample_size": 366,
+          "attrition_count": 41,
+          "attrition_rate_pct": 11.2,
+          "small_sample_warning": false
+        }
+      ],
+      "WorkLifeBalance": [
+        {
+          "group": "1",
+          "sample_size": 70,
+          "attrition_count": 22,
+          "attrition_rate_pct": 31.43,
+          "small_sample_warning": false
+        },
+        {
+          "group": "2",
+          "sample_size": 270,
+          "attrition_count": 49,
+          "attrition_rate_pct": 18.15,
+          "small_sample_warning": false
+        },
+        {
+          "group": "4",
+          "sample_size": 125,
+          "attrition_count": 22,
+          "attrition_rate_pct": 17.6,
+          "small_sample_warning": false
+        },
+        {
+          "group": "3",
+          "sample_size": 711,
+          "attrition_count": 97,
+          "attrition_rate_pct": 13.64,
+          "small_sample_warning": false
+        }
+      ],
+      "MaritalStatus": [
+        {
+          "group": "Single",
+          "sample_size": 373,
+          "attrition_count": 95,
+          "attrition_rate_pct": 25.47,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Married",
+          "sample_size": 540,
+          "attrition_count": 66,
+          "attrition_rate_pct": 12.22,
+          "small_sample_warning": false
+        },
+        {
+          "group": "Divorced",
+          "sample_size": 263,
+          "attrition_count": 29,
+          "attrition_rate_pct": 11.03,
+          "small_sample_warning": false
+        }
+      ],
+      "Education": [
+        {
+          "group": "3",
+          "sample_size": 455,
+          "attrition_count": 85,
+          "attrition_rate_pct": 18.68,
+          "small_sample_warning": false
+        },
+        {
+          "group": "1",
+          "sample_size": 140,
+          "attrition_count": 25,
+          "attrition_rate_pct": 17.86,
+          "small_sample_warning": false
+        },
+        {
+          "group": "2",
+          "sample_size": 224,
+          "attrition_count": 32,
+          "attrition_rate_pct": 14.29,
+          "small_sample_warning": false
+        },
+        {
+          "group": "4",
+          "sample_size": 320,
+          "attrition_count": 45,
+          "attrition_rate_pct": 14.06,
+          "small_sample_warning": false
+        },
+        {
+          "group": "5",
+          "sample_size": 37,
+          "attrition_count": 3,
+          "attrition_rate_pct": 8.11,
+          "small_sample_warning": false
+        }
+      ],
+      "StockOptionLevel": [
+        {
+          "group": "0",
+          "sample_size": 503,
+          "attrition_count": 122,
+          "attrition_rate_pct": 24.25,
+          "small_sample_warning": false
+        },
+        {
+          "group": "3",
+          "sample_size": 66,
+          "attrition_count": 10,
+          "attrition_rate_pct": 15.15,
+          "small_sample_warning": false
+        },
+        {
+          "group": "1",
+          "sample_size": 482,
+          "attrition_count": 48,
+          "attrition_rate_pct": 9.96,
+          "small_sample_warning": false
+        },
+        {
+          "group": "2",
+          "sample_size": 125,
+          "attrition_count": 10,
+          "attrition_rate_pct": 8.0,
+          "small_sample_warning": false
+        }
+      ],
+      "AgeGroup": [
+        {
+          "group": "18-29",
+          "sample_size": 258,
+          "attrition_count": 74,
+          "attrition_rate_pct": 28.68,
+          "small_sample_warning": false
+        },
+        {
+          "group": "30-39",
+          "sample_size": 497,
+          "attrition_count": 75,
+          "attrition_rate_pct": 15.09,
+          "small_sample_warning": false
+        },
+        {
+          "group": "50+",
+          "sample_size": 139,
+          "attrition_count": 15,
+          "attrition_rate_pct": 10.79,
+          "small_sample_warning": false
+        },
+        {
+          "group": "40-49",
+          "sample_size": 282,
+          "attrition_count": 26,
+          "attrition_rate_pct": 9.22,
+          "small_sample_warning": false
+        }
+      ],
+      "IncomeGroup": [
+        {
+          "group": "<3,000",
+          "sample_size": 307,
+          "attrition_count": 90,
+          "attrition_rate_pct": 29.32,
+          "small_sample_warning": false
+        },
+        {
+          "group": "3,000-5,999",
+          "sample_size": 415,
+          "attrition_count": 52,
+          "attrition_rate_pct": 12.53,
+          "small_sample_warning": false
+        },
+        {
+          "group": "6,000-9,999",
+          "sample_size": 225,
+          "attrition_count": 28,
+          "attrition_rate_pct": 12.44,
+          "small_sample_warning": false
+        },
+        {
+          "group": "10,000+",
+          "sample_size": 229,
+          "attrition_count": 20,
+          "attrition_rate_pct": 8.73,
+          "small_sample_warning": false
+        }
+      ],
+      "TenureGroup": [
+        {
+          "group": "0-1 yrs",
+          "sample_size": 166,
+          "attrition_count": 64,
+          "attrition_rate_pct": 38.55,
+          "small_sample_warning": false
+        },
+        {
+          "group": "2-4 yrs",
+          "sample_size": 284,
+          "attrition_count": 48,
+          "attrition_rate_pct": 16.9,
+          "small_sample_warning": false
+        },
+        {
+          "group": "5-9 yrs",
+          "sample_size": 429,
+          "attrition_count": 50,
+          "attrition_rate_pct": 11.66,
+          "small_sample_warning": false
+        },
+        {
+          "group": "10+ yrs",
+          "sample_size": 297,
+          "attrition_count": 28,
+          "attrition_rate_pct": 9.43,
+          "small_sample_warning": false
+        }
+      ],
+      "PromotionGapGroup": [
+        {
+          "group": "0 yrs",
+          "sample_size": 467,
+          "attrition_count": 93,
+          "attrition_rate_pct": 19.91,
+          "small_sample_warning": false
+        },
+        {
+          "group": "6+ yrs",
+          "sample_size": 172,
+          "attrition_count": 27,
+          "attrition_rate_pct": 15.7,
+          "small_sample_warning": false
+        },
+        {
+          "group": "1-2 yrs",
+          "sample_size": 410,
+          "attrition_count": 56,
+          "attrition_rate_pct": 13.66,
+          "small_sample_warning": false
+        },
+        {
+          "group": "3-5 yrs",
+          "sample_size": 127,
+          "attrition_count": 14,
+          "attrition_rate_pct": 11.02,
+          "small_sample_warning": false
+        }
+      ]
+    },
+    "categorical_associations": [
+      {
+        "feature": "JobRole",
+        "chi2": 84.943,
+        "p_value": 0.0,
+        "dof": 8,
+        "cramers_v": 0.2688
+      },
+      {
+        "feature": "OverTime",
+        "chi2": 52.775,
+        "p_value": 0.0,
+        "dof": 1,
+        "cramers_v": 0.2118
+      },
+      {
+        "feature": "StockOptionLevel",
+        "chi2": 44.207,
+        "p_value": 0.0,
+        "dof": 3,
+        "cramers_v": 0.1939
+      },
+      {
+        "feature": "MaritalStatus",
+        "chi2": 35.16,
+        "p_value": 0.0,
+        "dof": 2,
+        "cramers_v": 0.1729
+      },
+      {
+        "feature": "BusinessTravel",
+        "chi2": 21.935,
+        "p_value": 1.7e-05,
+        "dof": 2,
+        "cramers_v": 0.1366
+      },
+      {
+        "feature": "WorkLifeBalance",
+        "chi2": 16.352,
+        "p_value": 0.00096,
+        "dof": 3,
+        "cramers_v": 0.1179
+      },
+      {
+        "feature": "JobSatisfaction",
+        "chi2": 13.198,
+        "p_value": 0.004228,
+        "dof": 3,
+        "cramers_v": 0.1059
+      },
+      {
+        "feature": "Department",
+        "chi2": 10.418,
+        "p_value": 0.005467,
+        "dof": 2,
+        "cramers_v": 0.0941
+      }
+    ],
+    "retained_vs_attrited_numeric": {
+      "Age": {
+        "attrited_mean": 33.13,
+        "attrited_median": 31.0,
+        "retained_mean": 37.74,
+        "retained_median": 36.0
+      },
+      "MonthlyIncome": {
+        "attrited_mean": 4843.88,
+        "attrited_median": 3373.0,
+        "retained_mean": 6871.64,
+        "retained_median": 5237.5
+      },
+      "TotalWorkingYears": {
+        "attrited_mean": 8.06,
+        "attrited_median": 7.0,
+        "retained_mean": 12.0,
+        "retained_median": 10.0
+      },
+      "YearsAtCompany": {
+        "attrited_mean": 4.9,
+        "attrited_median": 3.0,
+        "retained_mean": 7.46,
+        "retained_median": 6.0
+      },
+      "YearsInCurrentRole": {
+        "attrited_mean": 2.87,
+        "attrited_median": 2.0,
+        "retained_mean": 4.49,
+        "retained_median": 3.0
+      },
+      "YearsWithCurrManager": {
+        "attrited_mean": 2.83,
+        "attrited_median": 2.0,
+        "retained_mean": 4.46,
+        "retained_median": 3.0
+      },
+      "DistanceFromHome": {
+        "attrited_mean": 10.97,
+        "attrited_median": 9.0,
+        "retained_mean": 9.05,
+        "retained_median": 7.0
+      },
+      "JobSatisfaction": {
+        "attrited_mean": 2.46,
+        "attrited_median": 3.0,
+        "retained_mean": 2.77,
+        "retained_median": 3.0
+      }
+    },
+    "top_target_correlations": {
+      "TotalWorkingYears": -0.1862,
+      "Age": -0.1853,
+      "YearsWithCurrManager": -0.1688,
+      "YearsInCurrentRole": -0.167,
+      "JobLevel": -0.1662,
+      "MonthlyIncome": -0.1604,
+      "YearsAtCompany": -0.1551,
+      "StockOptionLevel": -0.1428,
+      "JobInvolvement": -0.1251,
+      "EnvironmentSatisfaction": -0.1129
+    },
+    "high_collinearity_pairs": [
+      {
+        "feature_a": "JobLevel",
+        "feature_b": "MonthlyIncome",
+        "pearson_r": 0.947
+      },
+      {
+        "feature_a": "JobLevel",
+        "feature_b": "TotalWorkingYears",
+        "pearson_r": 0.7852
+      },
+      {
+        "feature_a": "YearsAtCompany",
+        "feature_b": "YearsWithCurrManager",
+        "pearson_r": 0.7764
+      },
+      {
+        "feature_a": "MonthlyIncome",
+        "feature_b": "TotalWorkingYears",
+        "pearson_r": 0.7748
+      },
+      {
+        "feature_a": "PercentSalaryHike",
+        "feature_b": "PerformanceRating",
+        "pearson_r": 0.7739
+      },
+      {
+        "feature_a": "YearsAtCompany",
+        "feature_b": "YearsInCurrentRole",
+        "pearson_r": 0.7473
+      },
+      {
+        "feature_a": "YearsInCurrentRole",
+        "feature_b": "YearsWithCurrManager",
+        "pearson_r": 0.7069
+      }
+    ]
+  },
+  "saved_figures": [
+    "01_target_distribution.png",
+    "02_univariate_numerical_distributions.png",
+    "03_univariate_ordinal_and_overtime.png",
+    "04_bivariate_attrition_rates_workplace.png",
+    "05_bivariate_attrition_rates_bands.png",
+    "06_retained_vs_attrited_boxplots.png",
+    "07_numerical_correlation_heatmap.png"
+  ]
+}

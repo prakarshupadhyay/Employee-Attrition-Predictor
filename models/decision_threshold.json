@@ -1,0 +1,23 @@
+{
+  "optimized_threshold": 0.37,
+  "default_threshold": 0.5,
+  "selection_objective": "Maximize positive-class F1-score on training 5-fold out-of-fold probabilities",
+  "train_oof_metrics_at_optimized": {
+    "threshold": 0.37,
+    "precision": 0.6832,
+    "recall": 0.5789,
+    "f1": 0.6268,
+    "balanced_accuracy": 0.7636,
+    "accuracy": 0.8886
+  },
+  "risk_bands": {
+    "low_max": 0.3,
+    "moderate_max": 0.6,
+    "labels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    }
+  },
+  "disclaimer": "Risk bands are illustrative presentation categories and are distinct from the optimized binary decision threshold."
+}

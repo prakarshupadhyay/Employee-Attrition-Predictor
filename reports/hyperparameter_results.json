@@ -1,0 +1,330 @@
+{
+  "run_id": "20261202T170345Z",
+  "feature_engineering_experiment": {
+    "candidate_features": {
+      "TenureToTotalExperienceRatio": {
+        "formula": "YearsAtCompany / TotalWorkingYears (0.0 when TotalWorkingYears <= 0)",
+        "rationale": "Measures share of total career spent with the current employer."
+      },
+      "PromotionStagnationRatio": {
+        "formula": "YearsSinceLastPromotion / YearsAtCompany (0.0 when YearsAtCompany <= 0)",
+        "rationale": "Captures proportion of company tenure elapsed since last promotion."
+      },
+      "RoleDurationRatio": {
+        "formula": "YearsInCurrentRole / YearsAtCompany (0.0 when YearsAtCompany <= 0)",
+        "rationale": "Indicates career mobility vs. prolonged stay in the same role."
+      },
+      "ManagerDurationRatio": {
+        "formula": "YearsWithCurrManager / YearsAtCompany (0.0 when YearsAtCompany <= 0)",
+        "rationale": "Reflects stability of reporting relationship relative to company tenure."
+      }
+    },
+    "comparisons": {
+      "LogisticRegression": {
+        "original_ap": 0.632,
+        "engineered_ap": 0.6486,
+        "original_roc_auc": 0.8373,
+        "engineered_roc_auc": 0.8419,
+        "ap_delta": 0.0166
+      },
+      "RandomForest": {
+        "original_ap": 0.5533,
+        "engineered_ap": 0.5506,
+        "original_roc_auc": 0.795,
+        "engineered_roc_auc": 0.7961,
+        "ap_delta": -0.0027
+      }
+    },
+    "mean_ap_delta": 0.0069,
+    "retained": true,
+    "decision_rationale": "Retained engineered ratio features (mean CV AP delta = +0.0069)."
+  },
+  "imbalance_experiment": {
+    "positive_prevalence_train_pct": 16.16,
+    "strategies_tested": {
+      "LogisticRegression": {
+        "unweighted": {
+          "average_precision": 0.6486,
+          "roc_auc": 0.8419,
+          "recall": 0.4211,
+          "f1": 0.541
+        },
+        "balanced_class_weight": {
+          "average_precision": 0.6186,
+          "roc_auc": 0.8331,
+          "recall": 0.7211,
+          "f1": 0.4884
+        }
+      },
+      "DecisionTree": {
+        "unweighted": {
+          "average_precision": 0.2299,
+          "roc_auc": 0.6097,
+          "recall": 0.3421,
+          "f1": 0.3433
+        },
+        "balanced_class_weight": {
+          "average_precision": 0.2127,
+          "roc_auc": 0.5918,
+          "recall": 0.3053,
+          "f1": 0.3099
+        }
+      },
+      "RandomForest": {
+        "unweighted": {
+          "average_precision": 0.5506,
+          "roc_auc": 0.7961,
+          "recall": 0.1895,
+          "f1": 0.2981
+        },
+        "balanced_class_weight": {
+          "average_precision": 0.5178,
+          "roc_auc": 0.7855,
+          "recall": 0.3526,
+          "f1": 0.4281
+        }
+      },
+      "GradientBoosting": {
+        "unweighted": {
+          "average_precision": 0.5653,
+          "roc_auc": 0.8072,
+          "recall": 0.3316,
+          "f1": 0.4402
+        },
+        "balanced_sample_weight": {
+          "average_precision": 0.5678,
+          "roc_auc": 0.7942,
+          "recall": 0.5211,
+          "f1": 0.4991
+        }
+      }
+    },
+    "selected_approach": "Include class_weight in hyperparameter tuning search space for LR, DT, and RF alongside training-only OOF threshold optimization; avoid blind SMOTE on one-hot-encoded mixed tabular features."
+  },
+  "tuning_results": {
+    "LogisticRegression": {
+      "search_method": "GridSearchCV",
+      "candidate_configurations": 12,
+      "search_space": {
+        "C": [
+          0.01,
+          0.05,
+          0.1,
+          0.5,
+          1.0,
+          5.0
+        ],
+        "class_weight": [
+          null,
+          "balanced"
+        ],
+        "solver": [
+          "lbfgs"
+        ]
+      },
+      "best_params": {
+        "C": 0.5,
+        "class_weight": null,
+        "solver": "lbfgs"
+      },
+      "baseline_cv_ap": 0.6486,
+      "tuned_cv_ap": 0.6494,
+      "ap_improvement": 0.0008,
+      "tuned_cv_roc_auc": 0.8411,
+      "tuned_cv_f1": 0.5422,
+      "duration_seconds": 0.5
+    },
+    "DecisionTree": {
+      "search_method": "RandomizedSearchCV",
+      "candidate_configurations": 20,
+      "search_space": {
+        "max_depth": [
+          3,
+          4,
+          5,
+          7,
+          null
+        ],
+        "min_samples_split": [
+          2,
+          10,
+          20
+        ],
+        "min_samples_leaf": [
+          1,
+          5,
+          10
+        ],
+        "class_weight": [
+          null,
+          "balanced"
+        ]
+      },
+      "best_params": {
+        "min_samples_split": 20,
+        "min_samples_leaf": 10,
+        "max_depth": 4,
+        "class_weight": "balanced"
+      },
+      "baseline_cv_ap": 0.2299,
+      "tuned_cv_ap": 0.36,
+      "ap_improvement": 0.1301,
+      "tuned_cv_roc_auc": 0.7179,
+      "tuned_cv_f1": 0.4109,
+      "duration_seconds": 0.72
+    },
+    "RandomForest": {
+      "search_method": "RandomizedSearchCV",
+      "candidate_configurations": 20,
+      "search_space": {
+        "n_estimators": [
+          150,
+          300
+        ],
+        "max_depth": [
+          6,
+          10,
+          14,
+          null
+        ],
+        "min_samples_leaf": [
+          1,
+          3,
+          5
+        ],
+        "max_features": [
+          "sqrt",
+          0.5
+        ],
+        "class_weight": [
+          null,
+          "balanced",
+          "balanced_subsample"
+        ]
+      },
+      "best_params": {
+        "n_estimators": 300,
+        "min_samples_leaf": 3,
+        "max_features": "sqrt",
+        "max_depth": 14,
+        "class_weight": null
+      },
+      "baseline_cv_ap": 0.5506,
+      "tuned_cv_ap": 0.5536,
+      "ap_improvement": 0.003,
+      "tuned_cv_roc_auc": 0.7955,
+      "tuned_cv_f1": 0.2732,
+      "duration_seconds": 11.52
+    },
+    "GradientBoosting": {
+      "search_method": "RandomizedSearchCV",
+      "candidate_configurations": 20,
+      "search_space": {
+        "n_estimators": [
+          100,
+          150,
+          250
+        ],
+        "learning_rate": [
+          0.03,
+          0.05,
+          0.1
+        ],
+        "max_depth": [
+          2,
+          3,
+          4
+        ],
+        "subsample": [
+          0.8,
+          1.0
+        ],
+        "min_samples_leaf": [
+          1,
+          5,
+          10
+        ]
+      },
+      "best_params": {
+        "subsample": 0.8,
+        "n_estimators": 250,
+        "min_samples_leaf": 10,
+        "max_depth": 2,
+        "learning_rate": 0.03
+      },
+      "baseline_cv_ap": 0.5653,
+      "tuned_cv_ap": 0.6148,
+      "ap_improvement": 0.0495,
+      "tuned_cv_roc_auc": 0.8228,
+      "tuned_cv_f1": 0.4028,
+      "duration_seconds": 8.09
+    },
+    "KNeighbors": {
+      "search_method": "GridSearchCV",
+      "candidate_configurations": 24,
+      "search_space": {
+        "n_neighbors": [
+          5,
+          9,
+          13,
+          17,
+          21,
+          25
+        ],
+        "weights": [
+          "uniform",
+          "distance"
+        ],
+        "metric": [
+          "euclidean",
+          "manhattan"
+        ]
+      },
+      "best_params": {
+        "metric": "manhattan",
+        "n_neighbors": 25,
+        "weights": "distance"
+      },
+      "baseline_cv_ap": 0.3173,
+      "tuned_cv_ap": 0.5056,
+      "ap_improvement": 0.1883,
+      "tuned_cv_roc_auc": 0.7623,
+      "tuned_cv_f1": 0.1693,
+      "duration_seconds": 0.87
+    }
+  },
+  "calibration_and_threshold": {
+    "champion_algorithm": "LogisticRegression",
+    "calibration": {
+      "method_evaluated": "sigmoid (Platt scaling via 5-fold CalibratedClassifierCV)",
+      "uncalibrated_oof_brier": 0.0905,
+      "calibrated_oof_brier": 0.0923,
+      "uncalibrated_oof_ap": 0.646,
+      "calibrated_oof_ap": 0.6465,
+      "calibration_adopted": false,
+      "calibration_method_final": "none (raw probabilities)",
+      "notes": "Uncalibrated probabilities retained because sigmoid calibration did not yield a net improvement in Brier score and Average Precision."
+    },
+    "threshold_optimization": {
+      "objective": "Maximize positive-class F1-score on training 5-fold out-of-fold probabilities",
+      "default_threshold": 0.5,
+      "default_oof_metrics": {
+        "threshold": 0.5,
+        "precision": 0.7692,
+        "recall": 0.4211,
+        "f1": 0.5442,
+        "balanced_accuracy": 0.6984,
+        "accuracy": 0.8861
+      },
+      "optimized_threshold": 0.37,
+      "optimized_oof_metrics": {
+        "threshold": 0.37,
+        "precision": 0.6832,
+        "recall": 0.5789,
+        "f1": 0.6268,
+        "balanced_accuracy": 0.7636,
+        "accuracy": 0.8886
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+model,method,transformed_feature,original_feature,importance_value,signed_value
+LogisticRegression,Standardized Coefficient,num__DailyRate,DailyRate,0.15862,-0.15862
+LogisticRegression,Standardized Coefficient,num__DistanceFromHome,DistanceFromHome,0.372458,0.372458
+LogisticRegression,Standardized Coefficient,num__Education,Education,0.03121,-0.03121
+LogisticRegression,Standardized Coefficient,num__EnvironmentSatisfaction,EnvironmentSatisfaction,0.474762,-0.474762
+LogisticRegression,Standardized Coefficient,num__HourlyRate,HourlyRate,0.024441,-0.024441
+LogisticRegression,Standardized Coefficient,num__JobInvolvement,JobInvolvement,0.39501,-0.39501
+LogisticRegression,Standardized Coefficient,num__JobLevel,JobLevel,0.0518,0.0518
+LogisticRegression,Standardized Coefficient,num__JobSatisfaction,JobSatisfaction,0.404188,-0.404188
+LogisticRegression,Standardized Coefficient,num__MonthlyIncome,MonthlyIncome,0.026295,-0.026295
+LogisticRegression,Standardized Coefficient,num__MonthlyRate,MonthlyRate,0.021282,0.021282
+LogisticRegression,Standardized Coefficient,num__NumCompaniesWorked,NumCompaniesWorked,0.497743,0.497743
+LogisticRegression,Standardized Coefficient,num__PercentSalaryHike,PercentSalaryHike,0.145748,-0.145748
+LogisticRegression,Standardized Coefficient,num__PerformanceRating,PerformanceRating,0.06021,0.06021
+LogisticRegression,Standardized Coefficient,num__RelationshipSatisfaction,RelationshipSatisfaction,0.261942,-0.261942
+LogisticRegression,Standardized Coefficient,num__StockOptionLevel,StockOptionLevel,0.52682,-0.52682
+LogisticRegression,Standardized Coefficient,num__TotalWorkingYears,TotalWorkingYears,0.734841,-0.734841
+LogisticRegression,Standardized Coefficient,num__TrainingTimesLastYear,TrainingTimesLastYear,0.191449,-0.191449
+LogisticRegression,Standardized Coefficient,num__WorkLifeBalance,WorkLifeBalance,0.29197,-0.29197
+LogisticRegression,Standardized Coefficient,num__YearsAtCompany,YearsAtCompany,0.379971,-0.379971
+LogisticRegression,Standardized Coefficient,num__YearsInCurrentRole,YearsInCurrentRole,0.12598,0.12598
+LogisticRegression,Standardized Coefficient,num__YearsSinceLastPromotion,YearsSinceLastPromotion,0.373394,0.373394
+LogisticRegression,Standardized Coefficient,num__YearsWithCurrManager,YearsWithCurrManager,0.003467,-0.003467
+LogisticRegression,Standardized Coefficient,num__TenureToTotalExperienceRatio,TenureToTotalExperienceRatio,0.190576,0.190576
+LogisticRegression,Standardized Coefficient,num__PromotionStagnationRatio,PromotionStagnationRatio,0.113011,0.113011
+LogisticRegression,Standardized Coefficient,num__RoleDurationRatio,RoleDurationRatio,0.411032,-0.411032
+LogisticRegression,Standardized Coefficient,num__ManagerDurationRatio,ManagerDurationRatio,0.26555,-0.26555
+LogisticRegression,Standardized Coefficient,cat__BusinessTravel_Non-Travel,BusinessTravel,0.758968,-0.758968
+LogisticRegression,Standardized Coefficient,cat__BusinessTravel_Travel_Frequently,BusinessTravel,0.78996,0.78996
+LogisticRegression,Standardized Coefficient,cat__BusinessTravel_Travel_Rarely,BusinessTravel,0.044114,-0.044114
+LogisticRegression,Standardized Coefficient,cat__Department_Human Resources,Department,0.035539,0.035539
+LogisticRegression,Standardized Coefficient,cat__Department_Research & Development,Department,0.360977,-0.360977
+LogisticRegression,Standardized Coefficient,cat__Department_Sales,Department,0.312316,0.312316
+LogisticRegression,Standardized Coefficient,cat__EducationField_Human Resources,EducationField,0.412811,0.412811
+LogisticRegression,Standardized Coefficient,cat__EducationField_Life Sciences,EducationField,0.13234,-0.13234
+LogisticRegression,Standardized Coefficient,cat__EducationField_Marketing,EducationField,0.082766,0.082766
+LogisticRegression,Standardized Coefficient,cat__EducationField_Medical,EducationField,0.214584,-0.214584
+LogisticRegression,Standardized Coefficient,cat__EducationField_Other,EducationField,0.592797,-0.592797
+LogisticRegression,Standardized Coefficient,cat__EducationField_Technical Degree,EducationField,0.431021,0.431021
+LogisticRegression,Standardized Coefficient,cat__JobRole_Healthcare Representative,JobRole,0.501537,-0.501537
+LogisticRegression,Standardized Coefficient,cat__JobRole_Human Resources,JobRole,0.149334,0.149334
+LogisticRegression,Standardized Coefficient,cat__JobRole_Laboratory Technician,JobRole,0.972899,0.972899
+LogisticRegression,Standardized Coefficient,cat__JobRole_Manager,JobRole,0.096744,-0.096744
+LogisticRegression,Standardized Coefficient,cat__JobRole_Manufacturing Director,JobRole,0.315715,-0.315715
+LogisticRegression,Standardized Coefficient,cat__JobRole_Research Director,JobRole,0.723736,-0.723736
+LogisticRegression,Standardized Coefficient,cat__JobRole_Research Scientist,JobRole,0.225763,-0.225763
+LogisticRegression,Standardized Coefficient,cat__JobRole_Sales Executive,JobRole,0.064184,-0.064184
+LogisticRegression,Standardized Coefficient,cat__JobRole_Sales Representative,JobRole,0.792323,0.792323
+LogisticRegression,Standardized Coefficient,cat__OverTime_No,OverTime,0.889462,-0.889462
+LogisticRegression,Standardized Coefficient,cat__OverTime_Yes,OverTime,0.87634,0.87634
+RandomForest,Impurity Importance (Gini/Friedman),num__DailyRate,DailyRate,0.047814,0.047814
+RandomForest,Impurity Importance (Gini/Friedman),num__DistanceFromHome,DistanceFromHome,0.043422,0.043422
+RandomForest,Impurity Importance (Gini/Friedman),num__Education,Education,0.016336,0.016336
+RandomForest,Impurity Importance (Gini/Friedman),num__EnvironmentSatisfaction,EnvironmentSatisfaction,0.030383,0.030383
+RandomForest,Impurity Importance (Gini/Friedman),num__HourlyRate,HourlyRate,0.04271,0.04271
+RandomForest,Impurity Importance (Gini/Friedman),num__JobInvolvement,JobInvolvement,0.022623,0.022623
+RandomForest,Impurity Importance (Gini/Friedman),num__JobLevel,JobLevel,0.023499,0.023499
+RandomForest,Impurity Importance (Gini/Friedman),num__JobSatisfaction,JobSatisfaction,0.024855,0.024855
+RandomForest,Impurity Importance (Gini/Friedman),num__MonthlyIncome,MonthlyIncome,0.081295,0.081295
+RandomForest,Impurity Importance (Gini/Friedman),num__MonthlyRate,MonthlyRate,0.037895,0.037895
+RandomForest,Impurity Importance (Gini/Friedman),num__NumCompaniesWorked,NumCompaniesWorked,0.034264,0.034264
+RandomForest,Impurity Importance (Gini/Friedman),num__PercentSalaryHike,PercentSalaryHike,0.027845,0.027845
+RandomForest,Impurity Importance (Gini/Friedman),num__PerformanceRating,PerformanceRating,0.003232,0.003232
+RandomForest,Impurity Importance (Gini/Friedman),num__RelationshipSatisfaction,RelationshipSatisfaction,0.02154,0.02154
+RandomForest,Impurity Importance (Gini/Friedman),num__StockOptionLevel,StockOptionLevel,0.034325,0.034325
+RandomForest,Impurity Importance (Gini/Friedman),num__TotalWorkingYears,TotalWorkingYears,0.064571,0.064571
+RandomForest,Impurity Importance (Gini/Friedman),num__TrainingTimesLastYear,TrainingTimesLastYear,0.018126,0.018126
+RandomForest,Impurity Importance (Gini/Friedman),num__WorkLifeBalance,WorkLifeBalance,0.023205,0.023205
+RandomForest,Impurity Importance (Gini/Friedman),num__YearsAtCompany,YearsAtCompany,0.038706,0.038706
+RandomForest,Impurity Importance (Gini/Friedman),num__YearsInCurrentRole,YearsInCurrentRole,0.020777,0.020777
+RandomForest,Impurity Importance (Gini/Friedman),num__YearsSinceLastPromotion,YearsSinceLastPromotion,0.015558,0.015558
+RandomForest,Impurity Importance (Gini/Friedman),num__YearsWithCurrManager,YearsWithCurrManager,0.029302,0.029302
+RandomForest,Impurity Importance (Gini/Friedman),num__TenureToTotalExperienceRatio,TenureToTotalExperienceRatio,0.026742,0.026742
+RandomForest,Impurity Importance (Gini/Friedman),num__PromotionStagnationRatio,PromotionStagnationRatio,0.024718,0.024718
+RandomForest,Impurity Importance (Gini/Friedman),num__RoleDurationRatio,RoleDurationRatio,0.029271,0.029271
+RandomForest,Impurity Importance (Gini/Friedman),num__ManagerDurationRatio,ManagerDurationRatio,0.041517,0.041517
+RandomForest,Impurity Importance (Gini/Friedman),cat__BusinessTravel_Non-Travel,BusinessTravel,0.002886,0.002886
+RandomForest,Impurity Importance (Gini/Friedman),cat__BusinessTravel_Travel_Frequently,BusinessTravel,0.014414,0.014414
+RandomForest,Impurity Importance (Gini/Friedman),cat__BusinessTravel_Travel_Rarely,BusinessTravel,0.006763,0.006763
+RandomForest,Impurity Importance (Gini/Friedman),cat__Department_Human Resources,Department,0.001079,0.001079
+RandomForest,Impurity Importance (Gini/Friedman),cat__Department_Research & Development,Department,0.009997,0.009997
+RandomForest,Impurity Importance (Gini/Friedman),cat__Department_Sales,Department,0.008289,0.008289
+RandomForest,Impurity Importance (Gini/Friedman),cat__EducationField_Human Resources,EducationField,0.001121,0.001121
+RandomForest,Impurity Importance (Gini/Friedman),cat__EducationField_Life Sciences,EducationField,0.006277,0.006277
+RandomForest,Impurity Importance (Gini/Friedman),cat__EducationField_Marketing,EducationField,0.004731,0.004731
+RandomForest,Impurity Importance (Gini/Friedman),cat__EducationField_Medical,EducationField,0.005607,0.005607
+RandomForest,Impurity Importance (Gini/Friedman),cat__EducationField_Other,EducationField,0.000485,0.000485
+RandomForest,Impurity Importance (Gini/Friedman),cat__EducationField_Technical Degree,EducationField,0.00436,0.00436
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Healthcare Representative,JobRole,0.000697,0.000697
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Human Resources,JobRole,0.001232,0.001232
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Laboratory Technician,JobRole,0.012542,0.012542
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Manager,JobRole,0.000721,0.000721
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Manufacturing Director,JobRole,0.000948,0.000948
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Research Director,JobRole,0.000122,0.000122
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Research Scientist,JobRole,0.008848,0.008848
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Sales Executive,JobRole,0.007402,0.007402
+RandomForest,Impurity Importance (Gini/Friedman),cat__JobRole_Sales Representative,JobRole,0.007057,0.007057
+RandomForest,Impurity Importance (Gini/Friedman),cat__OverTime_No,OverTime,0.033815,0.033815
+RandomForest,Impurity Importance (Gini/Friedman),cat__OverTime_Yes,OverTime,0.036076,0.036076
+GradientBoosting,Impurity Importance (Gini/Friedman),num__DailyRate,DailyRate,0.028387,0.028387
+GradientBoosting,Impurity Importance (Gini/Friedman),num__DistanceFromHome,DistanceFromHome,0.034477,0.034477
+GradientBoosting,Impurity Importance (Gini/Friedman),num__Education,Education,0.00054,0.00054
+GradientBoosting,Impurity Importance (Gini/Friedman),num__EnvironmentSatisfaction,EnvironmentSatisfaction,0.054024,0.054024
+GradientBoosting,Impurity Importance (Gini/Friedman),num__HourlyRate,HourlyRate,0.009001,0.009001
+GradientBoosting,Impurity Importance (Gini/Friedman),num__JobInvolvement,JobInvolvement,0.04924,0.04924
+GradientBoosting,Impurity Importance (Gini/Friedman),num__JobLevel,JobLevel,0.018545,0.018545
+GradientBoosting,Impurity Importance (Gini/Friedman),num__JobSatisfaction,JobSatisfaction,0.027537,0.027537
+GradientBoosting,Impurity Importance (Gini/Friedman),num__MonthlyIncome,MonthlyIncome,0.112408,0.112408
+GradientBoosting,Impurity Importance (Gini/Friedman),num__MonthlyRate,MonthlyRate,0.003553,0.003553
+GradientBoosting,Impurity Importance (Gini/Friedman),num__NumCompaniesWorked,NumCompaniesWorked,0.036084,0.036084
+GradientBoosting,Impurity Importance (Gini/Friedman),num__PercentSalaryHike,PercentSalaryHike,0.0065,0.0065
+GradientBoosting,Impurity Importance (Gini/Friedman),num__PerformanceRating,PerformanceRating,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),num__RelationshipSatisfaction,RelationshipSatisfaction,0.013876,0.013876
+GradientBoosting,Impurity Importance (Gini/Friedman),num__StockOptionLevel,StockOptionLevel,0.070366,0.070366
+GradientBoosting,Impurity Importance (Gini/Friedman),num__TotalWorkingYears,TotalWorkingYears,0.119296,0.119296
+GradientBoosting,Impurity Importance (Gini/Friedman),num__TrainingTimesLastYear,TrainingTimesLastYear,0.004632,0.004632
+GradientBoosting,Impurity Importance (Gini/Friedman),num__WorkLifeBalance,WorkLifeBalance,0.03143,0.03143
+GradientBoosting,Impurity Importance (Gini/Friedman),num__YearsAtCompany,YearsAtCompany,0.019281,0.019281
+GradientBoosting,Impurity Importance (Gini/Friedman),num__YearsInCurrentRole,YearsInCurrentRole,0.00395,0.00395
+GradientBoosting,Impurity Importance (Gini/Friedman),num__YearsSinceLastPromotion,YearsSinceLastPromotion,0.00304,0.00304
+GradientBoosting,Impurity Importance (Gini/Friedman),num__YearsWithCurrManager,YearsWithCurrManager,0.011015,0.011015
+GradientBoosting,Impurity Importance (Gini/Friedman),num__TenureToTotalExperienceRatio,TenureToTotalExperienceRatio,0.005865,0.005865
+GradientBoosting,Impurity Importance (Gini/Friedman),num__PromotionStagnationRatio,PromotionStagnationRatio,0.012481,0.012481
+GradientBoosting,Impurity Importance (Gini/Friedman),num__RoleDurationRatio,RoleDurationRatio,0.010403,0.010403
+GradientBoosting,Impurity Importance (Gini/Friedman),num__ManagerDurationRatio,ManagerDurationRatio,0.045346,0.045346
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__BusinessTravel_Non-Travel,BusinessTravel,0.002865,0.002865
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__BusinessTravel_Travel_Frequently,BusinessTravel,0.030024,0.030024
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__BusinessTravel_Travel_Rarely,BusinessTravel,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__Department_Human Resources,Department,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__Department_Research & Development,Department,0.01964,0.01964
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__Department_Sales,Department,0.005628,0.005628
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__EducationField_Human Resources,EducationField,0.000393,0.000393
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__EducationField_Life Sciences,EducationField,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__EducationField_Marketing,EducationField,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__EducationField_Medical,EducationField,0.00085,0.00085
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__EducationField_Other,EducationField,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__EducationField_Technical Degree,EducationField,0.005563,0.005563
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Healthcare Representative,JobRole,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Human Resources,JobRole,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Laboratory Technician,JobRole,0.029927,0.029927
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Manager,JobRole,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Manufacturing Director,JobRole,0.0,0.0
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Research Director,JobRole,0.000541,0.000541
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Research Scientist,JobRole,0.017316,0.017316
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Sales Executive,JobRole,0.01083,0.01083
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__JobRole_Sales Representative,JobRole,0.012202,0.012202
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__OverTime_No,OverTime,0.063264,0.063264
+GradientBoosting,Impurity Importance (Gini/Friedman),cat__OverTime_Yes,OverTime,0.069682,0.069682
+Champion (Train-Val Split),Permutation Importance (AP drop),BusinessTravel,BusinessTravel,0.066495,0.022057
+Champion (Train-Val Split),Permutation Importance (AP drop),DailyRate,DailyRate,-0.002017,0.008009
+Champion (Train-Val Split),Permutation Importance (AP drop),Department,Department,0.026128,0.022071
+Champion (Train-Val Split),Permutation Importance (AP drop),DistanceFromHome,DistanceFromHome,0.035298,0.024416
+Champion (Train-Val Split),Permutation Importance (AP drop),Education,Education,4.4e-05,0.000135
+Champion (Train-Val Split),Permutation Importance (AP drop),EducationField,EducationField,0.014615,0.010448
+Champion (Train-Val Split),Permutation Importance (AP drop),EnvironmentSatisfaction,EnvironmentSatisfaction,0.069898,0.015735
+Champion (Train-Val Split),Permutation Importance (AP drop),HourlyRate,HourlyRate,-0.000207,0.001926
+Champion (Train-Val Split),Permutation Importance (AP drop),JobInvolvement,JobInvolvement,0.036853,0.017881
+Champion (Train-Val Split),Permutation Importance (AP drop),JobLevel,JobLevel,0.002152,0.003475
+Champion (Train-Val Split),Permutation Importance (AP drop),JobRole,JobRole,0.062412,0.031977
+Champion (Train-Val Split),Permutation Importance (AP drop),JobSatisfaction,JobSatisfaction,0.004392,0.024679
+Champion (Train-Val Split),Permutation Importance (AP drop),MonthlyIncome,MonthlyIncome,0.003898,0.002158
+Champion (Train-Val Split),Permutation Importance (AP drop),MonthlyRate,MonthlyRate,0.0014,0.003575
+Champion (Train-Val Split),Permutation Importance (AP drop),NumCompaniesWorked,NumCompaniesWorked,0.091112,0.019574
+Champion (Train-Val Split),Permutation Importance (AP drop),OverTime,OverTime,0.209982,0.05002
+Champion (Train-Val Split),Permutation Importance (AP drop),PercentSalaryHike,PercentSalaryHike,0.001868,0.005791
+Champion (Train-Val Split),Permutation Importance (AP drop),PerformanceRating,PerformanceRating,0.011818,0.002252
+Champion (Train-Val Split),Permutation Importance (AP drop),RelationshipSatisfaction,RelationshipSatisfaction,0.001659,0.017147
+Champion (Train-Val Split),Permutation Importance (AP drop),StockOptionLevel,StockOptionLevel,0.08189,0.027401
+Champion (Train-Val Split),Permutation Importance (AP drop),TotalWorkingYears,TotalWorkingYears,0.353522,0.026125
+Champion (Train-Val Split),Permutation Importance (AP drop),TrainingTimesLastYear,TrainingTimesLastYear,0.018305,0.017869
+Champion (Train-Val Split),Permutation Importance (AP drop),WorkLifeBalance,WorkLifeBalance,0.042319,0.011082
+Champion (Train-Val Split),Permutation Importance (AP drop),YearsAtCompany,YearsAtCompany,0.225441,0.029984
+Champion (Train-Val Split),Permutation Importance (AP drop),YearsInCurrentRole,YearsInCurrentRole,0.186693,0.022563
+Champion (Train-Val Split),Permutation Importance (AP drop),YearsSinceLastPromotion,YearsSinceLastPromotion,0.095459,0.018387
+Champion (Train-Val Split),Permutation Importance (AP drop),YearsWithCurrManager,YearsWithCurrManager,0.142247,0.02072

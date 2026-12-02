@@ -1,0 +1,403 @@
+{
+  "validated_at_utc": "2026-12-02T16:51:12.483427+00:00",
+  "is_valid": true,
+  "errors": [],
+  "warnings": [
+    "Constant-value columns carry zero predictive variance and should be dropped inside preprocessing pipelines: ['EmployeeCount', 'Over18', 'StandardHours']",
+    "Unique identifier columns carry no generalizable signal and should be excluded from model features: ['EmployeeNumber']"
+  ],
+  "file_metadata": {
+    "filename": "WA_Fn-UseC_-HR-Employee-Attrition.csv",
+    "relative_path": "data/raw/WA_Fn-UseC_-HR-Employee-Attrition.csv",
+    "file_size_bytes": 227977,
+    "sha256": "A5C31E38BD7FAFC9BC333884EB181B06B41B8E5E488E8F7CCB27199FB3BE7659",
+    "rows": 1470,
+    "columns": 35
+  },
+  "dimensions": {
+    "total_records": 1470,
+    "total_columns": 35,
+    "predictor_column_count": 34,
+    "target_column": "Attrition"
+  },
+  "data_quality": {
+    "total_missing_cells": 0,
+    "missing_values_by_column": {},
+    "duplicate_rows": 0,
+    "constant_columns": [
+      {
+        "column": "EmployeeCount",
+        "constant_value": 1,
+        "nunique_including_na": 1
+      },
+      {
+        "column": "Over18",
+        "constant_value": "Y",
+        "nunique_including_na": 1
+      },
+      {
+        "column": "StandardHours",
+        "constant_value": 80,
+        "nunique_including_na": 1
+      }
+    ],
+    "identifier_checks": {
+      "EmployeeNumber": {
+        "present": true,
+        "unique_count": 1470,
+        "is_unique_across_all_rows": true
+      }
+    }
+  },
+  "schema": {
+    "column_names": [
+      "Age",
+      "Attrition",
+      "BusinessTravel",
+      "DailyRate",
+      "Department",
+      "DistanceFromHome",
+      "Education",
+      "EducationField",
+      "EmployeeCount",
+      "EmployeeNumber",
+      "EnvironmentSatisfaction",
+      "Gender",
+      "HourlyRate",
+      "JobInvolvement",
+      "JobLevel",
+      "JobRole",
+      "JobSatisfaction",
+      "MaritalStatus",
+      "MonthlyIncome",
+      "MonthlyRate",
+      "NumCompaniesWorked",
+      "Over18",
+      "OverTime",
+      "PercentSalaryHike",
+      "PerformanceRating",
+      "RelationshipSatisfaction",
+      "StandardHours",
+      "StockOptionLevel",
+      "TotalWorkingYears",
+      "TrainingTimesLastYear",
+      "WorkLifeBalance",
+      "YearsAtCompany",
+      "YearsInCurrentRole",
+      "YearsSinceLastPromotion",
+      "YearsWithCurrManager"
+    ],
+    "dtypes": {
+      "Age": "int64",
+      "Attrition": "str",
+      "BusinessTravel": "str",
+      "DailyRate": "int64",
+      "Department": "str",
+      "DistanceFromHome": "int64",
+      "Education": "int64",
+      "EducationField": "str",
+      "EmployeeCount": "int64",
+      "EmployeeNumber": "int64",
+      "EnvironmentSatisfaction": "int64",
+      "Gender": "str",
+      "HourlyRate": "int64",
+      "JobInvolvement": "int64",
+      "JobLevel": "int64",
+      "JobRole": "str",
+      "JobSatisfaction": "int64",
+      "MaritalStatus": "str",
+      "MonthlyIncome": "int64",
+      "MonthlyRate": "int64",
+      "NumCompaniesWorked": "int64",
+      "Over18": "str",
+      "OverTime": "str",
+      "PercentSalaryHike": "int64",
+      "PerformanceRating": "int64",
+      "RelationshipSatisfaction": "int64",
+      "StandardHours": "int64",
+      "StockOptionLevel": "int64",
+      "TotalWorkingYears": "int64",
+      "TrainingTimesLastYear": "int64",
+      "WorkLifeBalance": "int64",
+      "YearsAtCompany": "int64",
+      "YearsInCurrentRole": "int64",
+      "YearsSinceLastPromotion": "int64",
+      "YearsWithCurrManager": "int64"
+    },
+    "feature_groups": {
+      "predictor_columns": [
+        "Age",
+        "BusinessTravel",
+        "DailyRate",
+        "Department",
+        "DistanceFromHome",
+        "Education",
+        "EducationField",
+        "EmployeeCount",
+        "EmployeeNumber",
+        "EnvironmentSatisfaction",
+        "Gender",
+        "HourlyRate",
+        "JobInvolvement",
+        "JobLevel",
+        "JobRole",
+        "JobSatisfaction",
+        "MaritalStatus",
+        "MonthlyIncome",
+        "MonthlyRate",
+        "NumCompaniesWorked",
+        "Over18",
+        "OverTime",
+        "PercentSalaryHike",
+        "PerformanceRating",
+        "RelationshipSatisfaction",
+        "StandardHours",
+        "StockOptionLevel",
+        "TotalWorkingYears",
+        "TrainingTimesLastYear",
+        "WorkLifeBalance",
+        "YearsAtCompany",
+        "YearsInCurrentRole",
+        "YearsSinceLastPromotion",
+        "YearsWithCurrManager"
+      ],
+      "numerical_features": [
+        "Age",
+        "DailyRate",
+        "DistanceFromHome",
+        "Education",
+        "EmployeeCount",
+        "EmployeeNumber",
+        "EnvironmentSatisfaction",
+        "HourlyRate",
+        "JobInvolvement",
+        "JobLevel",
+        "JobSatisfaction",
+        "MonthlyIncome",
+        "MonthlyRate",
+        "NumCompaniesWorked",
+        "PercentSalaryHike",
+        "PerformanceRating",
+        "RelationshipSatisfaction",
+        "StandardHours",
+        "StockOptionLevel",
+        "TotalWorkingYears",
+        "TrainingTimesLastYear",
+        "WorkLifeBalance",
+        "YearsAtCompany",
+        "YearsInCurrentRole",
+        "YearsSinceLastPromotion",
+        "YearsWithCurrManager"
+      ],
+      "categorical_features": [
+        "BusinessTravel",
+        "Department",
+        "EducationField",
+        "Gender",
+        "JobRole",
+        "MaritalStatus",
+        "Over18",
+        "OverTime"
+      ],
+      "binary_features": [
+        "Gender",
+        "OverTime",
+        "PerformanceRating"
+      ],
+      "ordinal_features": [
+        "Education",
+        "EnvironmentSatisfaction",
+        "JobInvolvement",
+        "JobLevel",
+        "JobSatisfaction",
+        "PerformanceRating",
+        "RelationshipSatisfaction",
+        "StockOptionLevel",
+        "WorkLifeBalance"
+      ]
+    },
+    "ordinal_scales_reference": {
+      "Education": "1=Below College, 2=College, 3=Bachelor, 4=Master, 5=Doctor",
+      "EnvironmentSatisfaction": "1=Low, 2=Medium, 3=High, 4=Very High",
+      "JobInvolvement": "1=Low, 2=Medium, 3=High, 4=Very High",
+      "JobLevel": "1=Entry to 5=Executive",
+      "JobSatisfaction": "1=Low, 2=Medium, 3=High, 4=Very High",
+      "PerformanceRating": "1=Low, 2=Good, 3=Excellent, 4=Outstanding",
+      "RelationshipSatisfaction": "1=Low, 2=Medium, 3=High, 4=Very High",
+      "StockOptionLevel": "0=None to 3=High",
+      "WorkLifeBalance": "1=Bad, 2=Good, 3=Better, 4=Best"
+    }
+  },
+  "target_distribution": {
+    "present": true,
+    "target_column": "Attrition",
+    "is_valid": true,
+    "unexpected_values": [],
+    "missing_count": 0,
+    "class_counts": {
+      "No": 1233,
+      "Yes": 237
+    },
+    "class_percentages": {
+      "No": 83.88,
+      "Yes": 16.12
+    },
+    "yes_count": 237,
+    "no_count": 1233,
+    "attrition_rate_pct": 16.12,
+    "retained_rate_pct": 83.88,
+    "imbalance_ratio_majority_to_minority": 5.2,
+    "error": null
+  },
+  "key_column_inspection": {
+    "EmployeeNumber": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 1470,
+      "min": 1,
+      "max": 2068,
+      "mean": 1024.87
+    },
+    "EmployeeCount": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 1,
+      "min": 1,
+      "max": 1,
+      "mean": 1.0
+    },
+    "StandardHours": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 1,
+      "min": 80,
+      "max": 80,
+      "mean": 80.0
+    },
+    "Over18": {
+      "present": true,
+      "dtype": "str",
+      "missing_count": 0,
+      "unique_count": 1,
+      "top_values": {
+        "Y": 1470
+      }
+    },
+    "Age": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 43,
+      "min": 18,
+      "max": 60,
+      "mean": 36.92
+    },
+    "MonthlyIncome": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 1349,
+      "min": 1009,
+      "max": 19999,
+      "mean": 6502.93
+    },
+    "OverTime": {
+      "present": true,
+      "dtype": "str",
+      "missing_count": 0,
+      "unique_count": 2,
+      "top_values": {
+        "No": 1054,
+        "Yes": 416
+      }
+    },
+    "JobSatisfaction": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 4,
+      "min": 1,
+      "max": 4,
+      "mean": 2.73
+    },
+    "Department": {
+      "present": true,
+      "dtype": "str",
+      "missing_count": 0,
+      "unique_count": 3,
+      "top_values": {
+        "Research & Development": 961,
+        "Sales": 446,
+        "Human Resources": 63
+      }
+    },
+    "JobRole": {
+      "present": true,
+      "dtype": "str",
+      "missing_count": 0,
+      "unique_count": 9,
+      "top_values": {
+        "Sales Executive": 326,
+        "Research Scientist": 292,
+        "Laboratory Technician": 259,
+        "Manufacturing Director": 145,
+        "Healthcare Representative": 131
+      }
+    },
+    "YearsAtCompany": {
+      "present": true,
+      "dtype": "int64",
+      "missing_count": 0,
+      "unique_count": 37,
+      "min": 0,
+      "max": 40,
+      "mean": 7.01
+    },
+    "Attrition": {
+      "present": true,
+      "dtype": "str",
+      "missing_count": 0,
+      "unique_count": 2,
+      "top_values": {
+        "No": 1233,
+        "Yes": 237
+      }
+    }
+  },
+  "reference_comparison": {
+    "expected": {
+      "filename": "WA_Fn-UseC_-HR-Employee-Attrition.csv",
+      "expected_rows": 1470,
+      "expected_columns": 35,
+      "expected_target_yes": 237,
+      "expected_target_no": 1233
+    },
+    "matches_ibm_reference": true,
+    "deviations": []
+  },
+  "preprocessing_recommendations": {
+    "drop_constant_columns": [
+      "EmployeeCount",
+      "Over18",
+      "StandardHours"
+    ],
+    "drop_identifier_columns": [
+      "EmployeeNumber"
+    ],
+    "requires_categorical_encoding": [
+      "BusinessTravel",
+      "Department",
+      "EducationField",
+      "Gender",
+      "JobRole",
+      "MaritalStatus",
+      "Over18",
+      "OverTime"
+    ],
+    "requires_imbalance_aware_evaluation": true,
+    "notes": "Apply all column drops, encoding, and scaling inside a scikit-learn Pipeline/ColumnTransformer fitted only on training folds after a stratified train-test split."
+  }
+}

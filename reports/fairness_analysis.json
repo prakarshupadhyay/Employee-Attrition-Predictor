@@ -1,0 +1,102 @@
+{
+  "evaluated_at_utc": "2026-12-02T17:04:23.895639+00:00",
+  "decision_threshold": 0.37,
+  "sensitive_attributes_excluded_from_model": [
+    "Gender",
+    "Age",
+    "MaritalStatus"
+  ],
+  "groups": {
+    "Gender": [
+      {
+        "group": "Female",
+        "sample_size": 116,
+        "actual_positives": 16,
+        "predicted_positives": 15,
+        "recall": 0.5625,
+        "false_positive_rate": 0.06,
+        "predicted_positive_rate": 0.1293,
+        "small_sample_warning": false
+      },
+      {
+        "group": "Male",
+        "sample_size": 178,
+        "actual_positives": 31,
+        "predicted_positives": 22,
+        "recall": 0.4194,
+        "false_positive_rate": 0.0612,
+        "predicted_positive_rate": 0.1236,
+        "small_sample_warning": false
+      }
+    ],
+    "MaritalStatus": [
+      {
+        "group": "Divorced",
+        "sample_size": 64,
+        "actual_positives": 4,
+        "predicted_positives": 3,
+        "recall": 0.25,
+        "false_positive_rate": 0.0333,
+        "predicted_positive_rate": 0.0469,
+        "small_sample_warning": false
+      },
+      {
+        "group": "Married",
+        "sample_size": 133,
+        "actual_positives": 18,
+        "predicted_positives": 10,
+        "recall": 0.3889,
+        "false_positive_rate": 0.0261,
+        "predicted_positive_rate": 0.0752,
+        "small_sample_warning": false
+      },
+      {
+        "group": "Single",
+        "sample_size": 97,
+        "actual_positives": 25,
+        "predicted_positives": 24,
+        "recall": 0.56,
+        "false_positive_rate": 0.1389,
+        "predicted_positive_rate": 0.2474,
+        "small_sample_warning": false
+      }
+    ],
+    "AgeGroup": [
+      {
+        "group": "18-29",
+        "sample_size": 68,
+        "actual_positives": 17,
+        "predicted_positives": 14,
+        "recall": 0.4706,
+        "false_positive_rate": 0.1176,
+        "predicted_positive_rate": 0.2059,
+        "small_sample_warning": false
+      },
+      {
+        "group": "30-45",
+        "sample_size": 178,
+        "actual_positives": 21,
+        "predicted_positives": 18,
+        "recall": 0.5714,
+        "false_positive_rate": 0.0382,
+        "predicted_positive_rate": 0.1011,
+        "small_sample_warning": false
+      },
+      {
+        "group": "46+",
+        "sample_size": 48,
+        "actual_positives": 9,
+        "predicted_positives": 5,
+        "recall": 0.2222,
+        "false_positive_rate": 0.0769,
+        "predicted_positive_rate": 0.1042,
+        "small_sample_warning": false
+      }
+    ]
+  },
+  "limitations": [
+    "Subgroups with small held-out sample sizes (n < 30) have high estimation uncertainty and must not be interpreted as conclusive.",
+    "Excluding sensitive attributes from model inputs does not automatically eliminate disparities because correlated proxy features remain.",
+    "This audit is strictly for academic error-analysis and does not verify legal compliance or production fairness."
+  ]
+}
