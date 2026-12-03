@@ -1,0 +1,333 @@
+/* AttritionAI — Phase 3 Design System (Level 1 Functional Analytics) */
+
+:root {
+  --bg-canvas: #0B1120;
+  --bg-sidebar: #111827;
+  --bg-card: #162033;
+  --bg-elevated: #1E293B;
+  --border-subtle: #263247;
+  --accent-primary: #6366F1;
+  --accent-secondary: #818CF8;
+  --fg-primary: #F8FAFC;
+  --fg-secondary: #CBD5E1;
+  --fg-muted: #94A3B8;
+  --status-retained: #34D399;
+  --status-warning: #FBBF24;
+  --status-attrition: #FB7185;
+}
+
+.stApp {
+  background-color: var(--bg-canvas);
+  color: var(--fg-primary);
+}
+
+[data-testid="stSidebar"] {
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.block-container {
+  padding-top: 2.25rem;
+  padding-bottom: 2.5rem;
+  max-width: 1360px;
+}
+
+/* Consistent focus visibility for keyboard navigation */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-secondary) !important;
+  outline-offset: 2px !important;
+}
+
+/* Brand block in sidebar */
+.sidebar-brand {
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 0.75rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 8px;
+}
+
+.sidebar-brand-title {
+  color: var(--fg-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.sidebar-brand-sub {
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+  margin: 0.2rem 0 0 0;
+  line-height: 1.35;
+}
+
+.sidebar-status-box {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--fg-secondary);
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.18rem 0;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.pill-ok {
+  background-color: rgba(52, 211, 153, 0.14);
+  color: var(--status-retained);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.pill-warn {
+  background-color: rgba(251, 191, 36, 0.14);
+  color: var(--status-warning);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.pill-danger {
+  background-color: rgba(251, 113, 133, 0.15);
+  color: var(--status-attrition);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+}
+
+.pill-accent {
+  background-color: rgba(99, 102, 241, 0.18);
+  color: var(--accent-secondary);
+  border: 1px solid rgba(99, 102, 241, 0.5);
+}
+
+/* Page Header */
+.page-header {
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 1.15rem 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-kicker {
+  color: var(--accent-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+.page-title {
+  color: var(--fg-primary);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.35rem 0;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  color: var(--fg-muted);
+  font-size: 0.93rem;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Section Heading */
+.section-heading {
+  color: var(--fg-primary);
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 1.35rem 0 0.75rem 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* KPI Card — uniform height and non-breaking short algorithm labels */
+.kpi-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.5rem;
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-label {
+  color: var(--fg-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.3rem;
+}
+
+.kpi-value {
+  color: var(--fg-primary);
+  font-size: clamp(1.1rem, 1.45vw, 1.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin-bottom: 0.22rem;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.kpi-note {
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.kpi-accent-retained {
+  border-top: 2px solid var(--status-retained);
+}
+
+.kpi-accent-attrition {
+  border-top: 2px solid var(--status-attrition);
+}
+
+.kpi-accent-indigo {
+  border-top: 2px solid var(--accent-primary);
+}
+
+/* Insight / Callout panels */
+.insight-strip {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  color: var(--fg-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin-top: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.disclaimer-box {
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.85rem 1.05rem;
+  color: var(--fg-muted);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  margin-top: 1.5rem;
+}
+
+/* Prediction result highlight card */
+.prediction-hero {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.prediction-hero-yes {
+  border-left: 4px solid var(--status-attrition);
+}
+
+.prediction-hero-no {
+  border-left: 4px solid var(--status-retained);
+}
+
+/* Workflow stage blocks on About Project page */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(110px, 1fr));
+  gap: 0.55rem;
+  margin: 0.75rem 0 1rem 0;
+}
+
+.workflow-step {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--accent-primary);
+  border-radius: 8px;
+  padding: 0.7rem 0.65rem;
+}
+
+.workflow-num {
+  color: var(--accent-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.workflow-title {
+  color: var(--fg-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.workflow-desc {
+  color: var(--fg-muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+/* Tablet responsiveness: prevent cramped multi-column strips */
+@media (max-width: 1024px) {
+  [data-testid="stHorizontalBlock"] {
+    flex-wrap: wrap !important;
+    gap: 0.65rem !important;
+  }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 210px !important;
+    min-width: 210px !important;
+  }
+  .workflow-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .block-container {
+    padding-top: 3.5rem;
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 100% !important;
+    min-width: 100% !important;
+  }
+  .page-title {
+    font-size: 1.3rem;
+  }
+  .kpi-card {
+    min-height: auto;
+  }
+  .kpi-value {
+    font-size: 1.3rem;
+  }
+  .workflow-grid {
+    grid-template-columns: 1fr;
+  }
+}
