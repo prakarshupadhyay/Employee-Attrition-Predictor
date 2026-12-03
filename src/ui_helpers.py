@@ -141,9 +141,13 @@ def render_kpi_card(
 
 
 def render_disclaimer() -> None:
-    """Render the consistent academic decision-support disclaimer."""
+    """Render a concise academic project disclaimer."""
     st.markdown(
-        f'<div class="disclaimer-box">{config.APP_DISCLAIMER}</div>',
+        '<div class="disclaimer-box">'
+        "<strong>Educational ML Project:</strong> Predictions reflect historical patterns "
+        "in this dataset and are intended for academic study only, not real-world HR or "
+        "employment decisions."
+        "</div>",
         unsafe_allow_html=True,
     )
 

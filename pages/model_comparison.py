@@ -1,12 +1,10 @@
-"""Page 3 — Multi-Model Comparison, Held-Out Evaluation & Global SHAP."""
+"""Page 3 — Model Comparison, Evaluation & Most Important Features."""
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -28,9 +26,18 @@ from src.ui_helpers import (
 )
 
 
+def _readable_model_label(raw_name: str, is_final_threshold: bool = False) -> str:
+    """Convert internal classifier names to clean, readable display labels."""
+    if raw_name == "LogisticRegression (Optimized Threshold)" or is_final_threshold:
+        return "Logistic Regression (Final Threshold 0.37)"
+    if raw_name == "LogisticRegression":
+        return "Logistic Regression (Default 0.50)"
+    return format_algorithm_name(raw_name)
+
+
 @st.cache_data(show_spinner=False)
 def _compute_frozen_roc_curves(run_id: str) -> list[dict]:
-    """Compute ROC curve coordinates from frozen candidate pipelines on held-out test rows."""
+    """Compute ROC curve coordinates from saved candidate models on test data."""
     _ = run_id
     raw_df = pd.read_csv(config.RAW_DATASET_PATH, encoding="utf-8-sig")
     split = json.loads(config.SPLIT_MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -50,6 +57,7 @@ def _compute_frozen_roc_curves(run_id: str) -> list[dict]:
         curves.append(
             {
                 "model": model_name,
+                "display_name": format_algorithm_name(model_name),
                 "fpr": fpr.tolist(),
                 "tpr": tpr.tolist(),
                 "roc_auc": auc_val,
@@ -60,39 +68,43 @@ def _compute_frozen_roc_curves(run_id: str) -> list[dict]:
 
 def _plot_model_comparison_bar(comp_df: pd.DataFrame) -> go.Figure:
     base_rows = comp_df[~comp_df["model"].str.contains("Optimized Threshold")].copy()
+    base_rows["display_name"] = base_rows["model"].map(format_algorithm_name)
     fig = go.Figure(
         data=[
             go.Bar(
-                name="Average Precision (PR)",
-                x=base_rows["model"],
+                name="Average Precision",
+                x=base_rows["display_name"],
                 y=base_rows["average_precision"],
                 marker_color=PALETTE["indigo"],
                 text=[f"{v:.3f}" for v in base_rows["average_precision"]],
                 textposition="outside",
+                cliponaxis=False,
             ),
             go.Bar(
                 name="ROC-AUC",
-                x=base_rows["model"],
+                x=base_rows["display_name"],
                 y=base_rows["roc_auc"],
                 marker_color=PALETTE["retained"],
                 text=[f"{v:.3f}" for v in base_rows["roc_auc"]],
                 textposition="outside",
+                cliponaxis=False,
             ),
             go.Bar(
                 name="F1-Score (thr=0.50)",
-                x=base_rows["model"],
+                x=base_rows["display_name"],
                 y=base_rows["f1"],
                 marker_color=PALETTE["warning"],
                 text=[f"{v:.3f}" for v in base_rows["f1"]],
                 textposition="outside",
+                cliponaxis=False,
             ),
         ]
     )
     fig.update_layout(
         barmode="group",
-        title="Held-Out Test Comparison Across All Six Classifiers (n = 294)",
+        title="Model Comparison (Test Data, n=294)",
         yaxis_title="Score",
-        yaxis_range=[0, 1.08],
+        yaxis_range=[0, 1.12],
     )
     return apply_plotly_theme(fig, height=390)
 
@@ -112,8 +124,8 @@ def _plot_confusion_matrix_heatmap(
     fig = go.Figure(
         data=go.Heatmap(
             z=z,
-            x=["Predicted: No", "Predicted: Yes"],
-            y=["Actual: No", "Actual: Yes"],
+            x=["Predicted: Stay (No)", "Predicted: Leave (Yes)"],
+            y=["Actual: Stay (No)", "Actual: Leave (Yes)"],
             text=text,
             texttemplate="%{text}",
             textfont={"size": 14, "color": PALETTE["text_primary"]},
@@ -137,27 +149,28 @@ def _plot_global_shap(global_df: pd.DataFrame) -> go.Figure:
                 marker_color=PALETTE["indigo_light"],
                 text=[f"{v:.3f}" for v in ordered["mean_abs_shap_logit"]],
                 textposition="outside",
+                cliponaxis=False,
                 textfont={"color": PALETTE["text_primary"], "size": 11},
                 hovertemplate="<b>%{y}</b><br>Mean |SHAP|: %{x:.4f} log-odds<extra></extra>",
             )
         ]
     )
     fig.update_layout(
-        title="Top 10 Global Feature Influences — Mean |SHAP| (Log-Odds, Training Data)",
-        xaxis_title="Mean |SHAP Contribution| (log-odds magnitude)",
-        xaxis_range=[0, ordered["mean_abs_shap_logit"].max() * 1.22],
+        title="Most Important Features — Global SHAP (Training Data)",
+        xaxis_title="Average Impact Magnitude (SHAP Log-Odds)",
+        xaxis_range=[0, ordered["mean_abs_shap_logit"].max() * 1.24],
     )
     return apply_plotly_theme(fig, height=390)
 
 
 def render_model_comparison_page() -> None:
-    """Render Model Comparison, Held-Out Diagnostics & Global SHAP."""
+    """Render simplified Model Comparison, Confusion Matrix, ROC & Global SHAP."""
     render_page_header(
-        kicker="Model Evaluation · 5-Fold CV & Held-Out Test Diagnostics",
-        title="Model Comparison & Explainability",
+        kicker="Model Evaluation · 6 Classifiers",
+        title="Model Comparison",
         subtitle=(
-            "Compare all six evaluated classifiers, inspect confusion matrices and ROC curves, "
-            "and understand why Logistic Regression was selected for this imbalanced dataset."
+            "Compare six classification algorithms using 5-fold cross-validation and the "
+            "294-employee test dataset."
         ),
     )
 
@@ -167,13 +180,13 @@ def render_model_comparison_page() -> None:
 
     if model_err or artifacts is None or "comparison_df" not in reports:
         st.error(
-            "Model comparison artifacts are unavailable. "
-            "Run `python -m src.train` from the terminal to generate trained models and reports."
+            "Model comparison results are unavailable. "
+            "Run `python -m src.train` from the terminal to generate trained models."
         )
         return
 
     meta = artifacts.metadata
-    comp_df: pd.DataFrame = reports["comparison_df"]
+    comp_df: pd.DataFrame = reports["comparison_df"].copy()
     cv_df: pd.DataFrame | None = reports.get("cv_df")
     opt = meta["held_out_test_metrics"]["at_optimized_threshold"]
     def_m = meta["held_out_test_metrics"]["at_default_0_50"]
@@ -181,33 +194,41 @@ def render_model_comparison_page() -> None:
 
     c1, c2, c3, c4, c5 = st.columns(5)
     with c1:
-        render_kpi_card("Selected Champion", format_algorithm_name(str(meta["selected_algorithm"])), f"C={meta['hyperparameters']['C']}, solver={meta['hyperparameters']['solver']}")
+        render_kpi_card("Selected Model", format_algorithm_name(str(meta["selected_algorithm"])), "Best CV average precision")
     with c2:
-        render_kpi_card("Train CV Avg. Precision", f"{meta['cv_metrics']['average_precision_mean']:.4f}", "Primary CV ranking metric")
+        render_kpi_card("CV Avg. Precision", f"{meta['cv_metrics']['average_precision_mean']:.4f}", "Training 5-fold CV")
     with c3:
-        render_kpi_card("Test Avg. Precision", f"{opt['average_precision']:.4f}", f"ROC-AUC {opt['roc_auc']:.4f}", accent="retained")
+        render_kpi_card("Test Avg. Precision", f"{opt['average_precision']:.4f}", f"Test ROC-AUC: {opt['roc_auc']:.4f}", accent="retained")
     with c4:
-        render_kpi_card("Test F1 (thr=0.37)", f"{opt['f1']*100:.2f}%", f"vs {def_m['f1']*100:.2f}% at thr=0.50", accent="retained")
+        render_kpi_card("Test Accuracy", f"{opt['accuracy']*100:.2f}%", f"Test F1-score: {opt['f1']*100:.2f}%", accent="retained")
     with c5:
-        render_kpi_card("Saved Threshold", f"{meta['classification_threshold']:.2f}", "Optimized on Train OOF F1")
+        render_kpi_card("Threshold", f"{meta['classification_threshold']:.2f}", f"vs default 0.50 (F1 {def_m['f1']*100:.2f}%)")
 
     st.info(
-        "**Baseline vs. Candidate Models:** `DummyClassifier` always predicts the majority class (`No`), "
-        "achieving 84.01% test accuracy with **0.00% recall** (0 leavers detected). It is included strictly "
-        "as a reference baseline—demonstrating why accuracy alone is insufficient on an imbalanced (16.12% attrition) dataset."
+        "**Why Dummy Classifier is included:** `Dummy Classifier` is a simple baseline that always predicts "
+        "\"No\" (stay). It reaches 84.01% test accuracy because 83.88% of employees stayed, yet it catches "
+        "**0% of employees who left**. This shows why accuracy alone is not enough for imbalanced data."
     )
 
-    # Toggle / Tabs between Held-Out Test & 5-Fold Training CV
     tab_test, tab_cv = st.tabs(
-        ["Held-Out Test Results (n = 294)", "5-Fold Training Cross-Validation (n = 1,176)"]
+        ["Test Data Results (294 employees)", "Cross-Validation Results (1,176 training employees)"]
     )
 
     with tab_test:
+        # Mark ONLY the deployed threshold=0.37 configuration as Final Model
+        comp_df["display_model"] = [
+            _readable_model_label(str(r["model"]), is_final_threshold=("Optimized Threshold" in str(r["model"])))
+            for _, r in comp_df.iterrows()
+        ]
+        comp_df["is_final_deployed"] = [
+            "Optimized Threshold" in str(r["model"]) for _, r in comp_df.iterrows()
+        ]
+
         display_test = comp_df[
             [
-                "model",
+                "display_model",
                 "threshold",
-                "is_selected_champion",
+                "is_final_deployed",
                 "accuracy",
                 "precision",
                 "recall",
@@ -217,9 +238,9 @@ def render_model_comparison_page() -> None:
             ]
         ].rename(
             columns={
-                "model": "Model",
+                "display_model": "Model",
                 "threshold": "Threshold",
-                "is_selected_champion": "Selected Champion",
+                "is_final_deployed": "Final Model",
                 "accuracy": "Accuracy",
                 "precision": "Precision",
                 "recall": "Recall",
@@ -234,63 +255,63 @@ def render_model_comparison_page() -> None:
             hide_index=True,
             column_config={"Model": st.column_config.TextColumn("Model", width="large")},
         )
+        st.caption(
+            "Logistic Regression is the selected algorithm. Its default 0.50 threshold row is shown for comparison, "
+            "and the final prediction app uses threshold 0.37."
+        )
 
     with tab_cv:
         if cv_df is not None:
             tuned_cv = cv_df[cv_df["stage"] == "Tuned CV (5-Fold)"].copy()
             dummy_cv = cv_df[cv_df["model"] == "DummyClassifier"].copy()
-            cv_show = pd.concat([dummy_cv, tuned_cv], ignore_index=True)[
+            cv_show = pd.concat([dummy_cv, tuned_cv], ignore_index=True)
+            cv_show["display_model"] = cv_show["model"].map(format_algorithm_name)
+            cv_table = cv_show[
                 [
-                    "model",
-                    "stage",
+                    "display_model",
                     "accuracy_mean",
                     "precision_mean",
                     "recall_mean",
                     "f1_mean",
                     "roc_auc_mean",
                     "average_precision_mean",
-                    "average_precision_std",
                 ]
             ].rename(
                 columns={
-                    "model": "Model",
-                    "stage": "CV Stage",
+                    "display_model": "Model",
                     "accuracy_mean": "Accuracy",
                     "precision_mean": "Precision",
                     "recall_mean": "Recall",
                     "f1_mean": "F1-Score",
                     "roc_auc_mean": "ROC-AUC",
-                    "average_precision_mean": "Avg. Precision (Mean)",
-                    "average_precision_std": "Avg. Precision (Std)",
+                    "average_precision_mean": "Avg. Precision",
                 }
             )
-            st.dataframe(cv_show, width="stretch", hide_index=True)
+            st.dataframe(cv_table, width="stretch", hide_index=True)
             st.caption(
-                "Note: 5-fold CV scores reflect training-partition model selection (`n = 1,176`); "
-                "final generalization performance is measured on the held-out test set (`n = 294`)."
+                "5-fold cross-validation scores were measured on the 1,176-employee training data before evaluating on test data."
             )
 
     st.plotly_chart(_plot_model_comparison_bar(comp_df), width="stretch")
 
-    # Confusion Matrix & ROC Curves side by side
     st.markdown(
-        '<div class="section-heading">Confusion Matrix & ROC Curves (Held-Out Test)</div>',
+        '<div class="section-heading">Confusion Matrix & ROC Curves (Test Data)</div>',
         unsafe_allow_html=True,
     )
     col_cm, col_roc = st.columns(2, gap="large")
     with col_cm:
-        cm_options = comp_df["model"].tolist()
+        cm_labels = comp_df["display_model"].tolist()
         default_idx = (
-            cm_options.index("LogisticRegression (Optimized Threshold)")
-            if "LogisticRegression (Optimized Threshold)" in cm_options
+            cm_labels.index("Logistic Regression (Final Threshold 0.37)")
+            if "Logistic Regression (Final Threshold 0.37)" in cm_labels
             else 0
         )
         chosen_cm = st.selectbox(
-            "Select model configuration for Confusion Matrix",
-            options=cm_options,
+            "Choose a model to view its Confusion Matrix",
+            options=cm_labels,
             index=default_idx,
         )
-        cm_row = comp_df[comp_df["model"] == chosen_cm].iloc[0]
+        cm_row = comp_df[comp_df["display_model"] == chosen_cm].iloc[0]
         st.plotly_chart(
             _plot_confusion_matrix_heatmap(
                 tn=int(cm_row["tn"]),
@@ -312,7 +333,7 @@ def render_model_comparison_page() -> None:
                     x=curve["fpr"],
                     y=curve["tpr"],
                     mode="lines",
-                    name=f"{curve['model']} (AUC={curve['roc_auc']:.3f})",
+                    name=f"{curve['display_name']} (AUC={curve['roc_auc']:.3f})",
                     line={"width": 3 if is_champ else 1.6},
                 )
             )
@@ -321,72 +342,68 @@ def render_model_comparison_page() -> None:
                 x=[0, 1],
                 y=[0, 1],
                 mode="lines",
-                name="Random Chance (0.500)",
+                name="Random Guessing (0.500)",
                 line={"dash": "dash", "color": PALETTE["text_muted"], "width": 1.2},
             )
         )
         fig_roc.update_layout(
-            title="Held-Out Test ROC Curves Across All Frozen Models",
+            title="ROC Curves (Test Data, n=294)",
             xaxis_title="False Positive Rate",
             yaxis_title="True Positive Rate (Recall)",
         )
         apply_plotly_theme(fig_roc, height=390)
         st.plotly_chart(fig_roc, width="stretch")
 
-    # Global SHAP Feature Importance
     st.markdown(
-        '<div class="section-heading">Global SHAP Feature Importance (Selected Model)</div>',
+        '<div class="section-heading">Most Important Features (Global SHAP)</div>',
         unsafe_allow_html=True,
     )
     try:
         global_shap_df = get_cached_global_shap(run_id, top_n=10)
         st.plotly_chart(_plot_global_shap(global_shap_df), width="stretch")
         st.caption(
-            "Global SHAP importance indicates which features generally have the greatest influence on "
-            "the frozen Logistic Regression model's log-odds output across training records. High importance "
-            "reflects predictive influence in the model, not proof that a feature causes employee attrition."
+            "Global SHAP importance shows which features generally had the largest influence on the "
+            "Logistic Regression model's output across training records. High importance does not prove causation."
         )
     except Exception as exc:
-        st.warning(f"Global SHAP visualization could not be computed: {exc}")
+        st.warning(f"Global SHAP chart could not be computed: {exc}")
 
-    # Academic & Viva Explanations
     st.markdown(
-        '<div class="section-heading">Understanding the Metrics & Model Selection</div>',
+        '<div class="section-heading">Simple Guide to Model Selection & Metrics</div>',
         unsafe_allow_html=True,
     )
     st.markdown(
         f"""
-        - **Why Logistic Regression was selected:** On a relatively small tabular dataset (`1,176` training rows),
-          regularized linear models generalize reliably without memorizing noise. Logistic Regression achieved the
-          highest 5-fold CV Average Precision (**`{meta['cv_metrics']['average_precision_mean']:.4f}`**) and also
-          led held-out test Average Precision (**`{opt['average_precision']:.4f}`**), demonstrating that a simpler,
-          interpretable algorithm can outperform more complex tree and nearest-neighbor ensembles.
-        - **Why the 0.37 threshold matters:** Because only 16.12% of employees left, the default `0.50` cutoff missed
-          30 of 47 leavers on the test set (`Recall = 36.17%`). Using the training-optimized threshold of **`0.37`**
-          lifts Recall to **`46.81%`** (22 of 47 leavers caught) and F1-score from `46.58%` to **`52.38%`**.
-        - **Metric Guide:**
-          - **Accuracy:** Overall percentage of correct predictions (can look deceptively high on imbalanced data).
-          - **Precision:** Among employees predicted to leave, the fraction who actually left.
-          - **Recall:** Among all employees who actually left, the fraction the model successfully identified.
-          - **F1-score:** Harmonic balance between Precision and Recall.
-          - **ROC-AUC:** Ability to rank an actual leaver higher than a retained employee across all cutoffs.
-          - **Average Precision (AP):** Summarizes the Precision–Recall trade-off across thresholds; primary ranking metric for imbalanced data.
-          - **Confusion Matrix:** Exact counts of True Negatives (`TN`), False Positives (`FP`), False Negatives (`FN`), and True Positives (`TP`).
+        - **Why Logistic Regression was selected:** We compared the models using cross-validation. Logistic Regression
+          was selected because it achieved the best average precision (**`{meta['cv_metrics']['average_precision_mean']:.4f}`**
+          in cross-validation and **`{opt['average_precision']:.4f}`** on the test data), which is useful when one class
+          is much smaller than the other. A simpler model can outperform complex tree models on smaller datasets.
+        - **Why we use threshold `0.37`:** By default, classifiers predict "Yes" above `0.50` probability. Lowering the
+          cutoff to **`0.37`** (selected on training data) improved Recall on the test data from `36.17%` to **`46.81%`**
+          (catching **22 of 47** actual leavers instead of 17).
+        - **Key Metrics Explained:**
+          - **Accuracy:** Percentage of all employees classified correctly.
+          - **Precision:** Out of employees predicted to leave, how many actually left.
+          - **Recall:** Out of all employees who actually left, how many the model caught.
+          - **F1-Score:** Combined balance of Precision and Recall.
+          - **ROC-AUC:** How well the model separates employees who stayed from those who left across cutoffs.
+          - **Average Precision:** Overall Precision–Recall summary focused on the minority (`Yes`) class.
+          - **Confusion Matrix:** Exact table of True Negatives (`TN`), False Positives (`FP`), False Negatives (`FN`), and True Positives (`TP`).
         """
     )
 
-    with st.expander("Technical Appendix — Hyperparameter Tuning, Calibration & Fairness Reports"):
+    with st.expander("Technical Details — Tuning, Calibration, Class Weighting & Fairness"):
         hp = reports.get("hyperparameter_results", {})
         if hp and "tuning_results" in hp:
-            st.markdown("**Bounded Hyperparameter Tuning Summary (Training CV Only)**")
+            st.markdown("**Hyperparameter Tuning (Training Cross-Validation)**")
             hp_rows = [
                 {
-                    "Algorithm": name,
+                    "Algorithm": format_algorithm_name(name),
                     "Search": info["search_method"],
                     "Candidates": info["candidate_configurations"],
                     "Baseline CV AP": info["baseline_cv_ap"],
                     "Tuned CV AP": info["tuned_cv_ap"],
-                    "Best Params": str(info["best_params"]),
+                    "Best Parameters": str(info["best_params"]),
                 }
                 for name, info in hp["tuning_results"].items()
             ]
@@ -395,13 +412,13 @@ def render_model_comparison_page() -> None:
         cal = meta.get("calibration_summary", {})
         if cal:
             st.markdown(
-                f"**Calibration Check:** Uncalibrated Train OOF Brier = `{cal.get('uncalibrated_oof_brier')}`, "
-                f"Sigmoid Calibrated OOF Brier = `{cal.get('calibrated_oof_brier')}` → Retained: **{cal.get('calibration_method_final')}**."
+                f"**Probability Calibration Check:** Uncalibrated training Brier score = `{cal.get('uncalibrated_oof_brier')}`, "
+                f"Sigmoid calibrated Brier score = `{cal.get('calibrated_oof_brier')}` → Retained: **{cal.get('calibration_method_final')}**."
             )
 
         fairness = reports.get("fairness", {})
         if fairness and "groups" in fairness:
-            st.markdown("**Demographic Fairness Audit (Held-Out Test; Protected Features Excluded from Inputs)**")
+            st.markdown("**Demographic Fairness Check (Test Data; Sensitive Columns Excluded from Inputs)**")
             f_rows = []
             for attr, items in fairness["groups"].items():
                 for item in items:
@@ -410,10 +427,10 @@ def render_model_comparison_page() -> None:
                             "Attribute": attr,
                             "Group": item["group"],
                             "n": item["sample_size"],
-                            "Actual Positives": item["actual_positives"],
+                            "Actual Left": item["actual_positives"],
                             "Recall": item["recall"],
-                            "FPR": item["false_positive_rate"],
-                            "Predicted Positive Rate": item["predicted_positive_rate"],
+                            "False Positive Rate": item["false_positive_rate"],
+                            "Predicted Leave Rate": item["predicted_positive_rate"],
                         }
                     )
             st.dataframe(pd.DataFrame(f_rows), width="stretch", hide_index=True)

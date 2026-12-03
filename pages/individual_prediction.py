@@ -1,4 +1,4 @@
-"""Page 4 — Individual Employee Attrition Prediction & SHAP Explanation."""
+"""Page 4 — Predict Employee Attrition & SHAP Explanation."""
 
 from __future__ import annotations
 
@@ -70,21 +70,21 @@ FIELD_LABELS: dict[str, str] = {
     "BusinessTravel": "Business Travel",
     "Education": "Education Level",
     "EducationField": "Education Field",
-    "MonthlyIncome": "Monthly Income (USD)",
+    "MonthlyIncome": "Monthly Income",
     "DailyRate": "Daily Rate",
     "HourlyRate": "Hourly Rate",
     "MonthlyRate": "Monthly Rate",
-    "PercentSalaryHike": "Percent Salary Hike (%)",
+    "PercentSalaryHike": "Salary Hike (%)",
     "StockOptionLevel": "Stock Option Level",
     "TotalWorkingYears": "Total Working Years",
     "YearsAtCompany": "Years at Company",
     "YearsInCurrentRole": "Years in Current Role",
     "YearsSinceLastPromotion": "Years Since Last Promotion",
     "YearsWithCurrManager": "Years With Current Manager",
-    "NumCompaniesWorked": "Number of Companies Worked",
-    "TrainingTimesLastYear": "Training Times Last Year",
+    "NumCompaniesWorked": "Companies Worked",
+    "TrainingTimesLastYear": "Trainings Last Year",
     "OverTime": "Overtime",
-    "DistanceFromHome": "Distance From Home (miles)",
+    "DistanceFromHome": "Distance From Home",
     "JobSatisfaction": "Job Satisfaction",
     "EnvironmentSatisfaction": "Environment Satisfaction",
     "WorkLifeBalance": "Work-Life Balance",
@@ -110,7 +110,7 @@ def _ensure_form_initialized(feature_schema: dict) -> None:
 
 
 def _render_field_widget(col: str, feature_schema: dict) -> None:
-    """Render an appropriate, accessible input widget for a single schema feature."""
+    """Render an accessible input widget for a single required feature."""
     label = FIELD_LABELS.get(col, col)
     key = f"pred_input_{col}"
     allowed = feature_schema["categorical_allowed_values"]
@@ -135,7 +135,6 @@ def _render_field_widget(col: str, feature_schema: dict) -> None:
     else:
         ref = ranges.get(col, {"min": 0, "max": 100000, "median": 0})
         min_v = 0
-        # Allow reasonable headroom above training max while preventing absurd entries
         max_v = int(max(ref["max"] * 2, 100))
         cur_val = int(st.session_state.get(key, round(float(ref["median"]))))
         cur_val = max(min_v, min(cur_val, max_v))
@@ -149,7 +148,7 @@ def _plot_probability_bullet(
     low_max: float,
     moderate_max: float,
 ) -> go.Figure:
-    """Visualize estimated attrition probability against decision threshold and risk bands."""
+    """Visualize estimated attrition probability against risk levels and threshold."""
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -157,7 +156,7 @@ def _plot_probability_bullet(
             y=["Probability"],
             orientation="h",
             marker_color="rgba(52, 211, 153, 0.25)",
-            name=f"Low Band (< {low_max*100:.0f}%)",
+            name=f"Low Risk (< {low_max*100:.0f}%)",
             hoverinfo="skip",
         )
     )
@@ -167,7 +166,7 @@ def _plot_probability_bullet(
             y=["Probability"],
             orientation="h",
             marker_color="rgba(251, 191, 36, 0.25)",
-            name=f"Moderate Band ({low_max*100:.0f}%–<{moderate_max*100:.0f}%)",
+            name=f"Moderate Risk ({low_max*100:.0f}%–<{moderate_max*100:.0f}%)",
             hoverinfo="skip",
         )
     )
@@ -177,7 +176,7 @@ def _plot_probability_bullet(
             y=["Probability"],
             orientation="h",
             marker_color="rgba(251, 113, 133, 0.25)",
-            name=f"High Band (>= {moderate_max*100:.0f}%)",
+            name=f"High Risk (>= {moderate_max*100:.0f}%)",
             hoverinfo="skip",
         )
     )
@@ -202,24 +201,24 @@ def _plot_probability_bullet(
     fig.add_vline(
         x=threshold * 100,
         line_dash="dash",
-        line_width=2.2,
+        line_width=2.0,
         line_color=PALETTE["indigo_light"],
-        annotation_text=f"Threshold ({threshold * 100:.0f}%)",
+        annotation_text=f"Cutoff ({threshold * 100:.0f}%)",
         annotation_position="bottom right",
         annotation_font_color=PALETTE["indigo_light"],
     )
     fig.update_layout(
         barmode="stack",
-        title="Probability vs. Threshold & Risk Bands",
+        title="Estimated Attrition Probability vs. Risk Levels",
         xaxis={"title": "Probability (%)", "range": [0, 106]},
         yaxis={"showticklabels": False},
         showlegend=True,
     )
-    return apply_plotly_theme(fig, height=240)
+    return apply_plotly_theme(fig, height=235)
 
 
 def _plot_individual_shap(contrib_df: pd.DataFrame) -> go.Figure:
-    """Plot top individual SHAP contributions in log-odds space."""
+    """Plot top individual SHAP contributions in log-odds units."""
     ordered = contrib_df.sort_values("abs_shap_logit", ascending=True).copy()
     colors = [
         PALETTE["attrition"] if v > 0 else PALETTE["retained"]
@@ -250,7 +249,7 @@ def _plot_individual_shap(contrib_df: pd.DataFrame) -> go.Figure:
     max_abs = max(float(ordered["abs_shap_logit"].max()), 0.2)
     fig.add_vline(x=0, line_color=PALETTE["text_muted"], line_width=1)
     fig.update_layout(
-        title="Top SHAP Contributions (Log-Odds Units)",
+        title="Top Feature Contributions (SHAP Log-Odds)",
         xaxis_title="SHAP Log-Odds",
         xaxis_range=[-max_abs * 1.55, max_abs * 1.55],
     )
@@ -258,20 +257,20 @@ def _plot_individual_shap(contrib_df: pd.DataFrame) -> go.Figure:
 
 
 def render_individual_prediction_page() -> None:
-    """Render the 27-feature employee prediction form, example loaders, and SHAP output."""
+    """Render the simplified 27-feature prediction form, examples, and SHAP output."""
     render_page_header(
-        kicker="Interactive Inference · Single Employee Assessment",
+        kicker="Employee Prediction",
         title="Predict Employee Attrition",
         subtitle=(
-            "Enter the 27 model input attributes (or load a training-partition demonstration profile) "
-            "to estimate attrition probability and inspect SHAP feature contributions."
+            "Enter employee details below (or load a sample profile) to estimate attrition "
+            "probability and see which characteristics influenced the prediction."
         ),
     )
 
     artifacts, model_err = try_load_model_artifacts()
     if model_err or artifacts is None:
         st.error(
-            f"Prediction artifacts are unavailable: {model_err}\n\n"
+            f"Trained model files are unavailable: {model_err}\n\n"
             "Run `python -m src.train` from the terminal before using Predict Employee."
         )
         return
@@ -280,9 +279,8 @@ def render_individual_prediction_page() -> None:
     _ensure_form_initialized(feature_schema)
     run_id = str(artifacts.metadata["run_id"])
 
-    # Demonstration Example Profile Controls
     st.markdown(
-        '<div class="section-heading">Demonstration Profiles & Form Controls</div>',
+        '<div class="section-heading">Example Profiles & Controls</div>',
         unsafe_allow_html=True,
     )
     b1, b2, b3, b4 = st.columns([1, 1, 1, 1.2])
@@ -293,8 +291,8 @@ def render_individual_prediction_page() -> None:
             _sync_form_state(
                 low_p["features"],
                 source_label=(
-                    f"Loaded Low-Risk Demonstration Example (training partition row "
-                    f"#{low_p['source_row_index']}, historical Attrition={low_p['actual_attrition']})."
+                    f"Low-risk example loaded from training data (row #{low_p['source_row_index']}, "
+                    f"actual Attrition={low_p['actual_attrition']})."
                 ),
             )
             st.session_state.pop("last_prediction_result", None)
@@ -306,8 +304,8 @@ def render_individual_prediction_page() -> None:
             _sync_form_state(
                 high_p["features"],
                 source_label=(
-                    f"Loaded High-Risk Demonstration Example (training partition row "
-                    f"#{high_p['source_row_index']}, historical Attrition={high_p['actual_attrition']})."
+                    f"High-risk example loaded from training data (row #{high_p['source_row_index']}, "
+                    f"actual Attrition={high_p['actual_attrition']})."
                 ),
             )
             st.session_state.pop("last_prediction_result", None)
@@ -326,36 +324,34 @@ def render_individual_prediction_page() -> None:
     profile_note = st.session_state.get("pred_active_profile_note")
     if profile_note:
         st.info(
-            f"**Demonstration Profile Active:** {profile_note} "
-            "Example profiles are illustrative training records, not independent accuracy proof."
+            f"**Example Loaded:** {profile_note} "
+            "Examples are for live demonstration only, not proof of overall test accuracy."
         )
 
-    # Four Understandable Input Sections (exact 27 base inputs)
-    with st.expander("1. Job Information (6 features)", expanded=True):
+    with st.expander("1. Job Information", expanded=True):
         cols = st.columns(3)
         for idx, field in enumerate(JOB_INFO_FIELDS):
             with cols[idx % 3]:
                 _render_field_widget(field, feature_schema)
 
-    with st.expander("2. Salary & Compensation (6 features)", expanded=True):
+    with st.expander("2. Salary and Compensation", expanded=True):
         cols = st.columns(3)
         for idx, field in enumerate(SALARY_FIELDS):
             with cols[idx % 3]:
                 _render_field_widget(field, feature_schema)
 
-    with st.expander("3. Experience & Career (7 features)", expanded=True):
+    with st.expander("3. Work Experience", expanded=True):
         cols = st.columns(3)
         for idx, field in enumerate(EXPERIENCE_FIELDS):
             with cols[idx % 3]:
                 _render_field_widget(field, feature_schema)
 
-    with st.expander("4. Workplace Conditions & Satisfaction (8 features)", expanded=True):
+    with st.expander("4. Workplace Satisfaction", expanded=True):
         cols = st.columns(3)
         for idx, field in enumerate(WORKPLACE_FIELDS):
             with cols[idx % 3]:
                 _render_field_widget(field, feature_schema)
 
-    # Assemble current payload from session_state
     current_payload = {
         col: st.session_state[f"pred_input_{col}"]
         for col in feature_schema["input_features"]
@@ -368,7 +364,7 @@ def render_individual_prediction_page() -> None:
                 st.error(err)
         else:
             try:
-                with st.spinner("Running prediction and computing SHAP contributions..."):
+                with st.spinner("Generating prediction and SHAP explanation..."):
                     pred_out = predict_single(current_payload, artifacts=artifacts)
                     shap_out = None
                     shap_err = None
@@ -394,7 +390,6 @@ def render_individual_prediction_page() -> None:
             except PredictionError as exc:
                 st.error(f"Prediction failed validation: {exc}")
 
-    # Display persisted result across reruns
     saved = st.session_state.get("last_prediction_result")
     if saved:
         res = saved["prediction"]
@@ -404,17 +399,13 @@ def render_individual_prediction_page() -> None:
         risk_bands = thr_info["risk_bands"]
 
         st.markdown(
-            '<div class="section-heading">Prediction Output</div>',
+            '<div class="section-heading">Prediction Result</div>',
             unsafe_allow_html=True,
         )
 
         is_yes = res["predicted_label"] == "Yes"
         hero_cls = "prediction-hero-yes" if is_yes else "prediction-hero-no"
-        verdict_text = (
-            "Predicted Attrition: YES (Above Saved Threshold)"
-            if is_yes
-            else "Predicted Attrition: NO (Below Saved Threshold)"
-        )
+        friendly_pred = "Likely to Leave" if is_yes else "Likely to Stay"
         verdict_pill = "pill-danger" if is_yes else "pill-ok"
         risk_pill = {
             "Low": "pill-ok",
@@ -426,11 +417,11 @@ def render_individual_prediction_page() -> None:
             f"""
             <div class="prediction-hero {hero_cls}">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-                    <span style="font-size:1.15rem; font-weight:700;">{verdict_text}</span>
+                    <span style="font-size:1.15rem; font-weight:700;">Prediction: {friendly_pred}</span>
                     <div>
-                        <span class="status-pill {verdict_pill}">Class: {res['predicted_label']}</span>
+                        <span class="status-pill {verdict_pill}">Model Output: {res['predicted_label']}</span>
                         &nbsp;
-                        <span class="status-pill {risk_pill}">Illustrative Risk: {res['risk_level']}</span>
+                        <span class="status-pill {risk_pill}">Risk Level: {res['risk_level']}</span>
                     </div>
                 </div>
             </div>
@@ -438,39 +429,33 @@ def render_individual_prediction_page() -> None:
             unsafe_allow_html=True,
         )
 
-        k1, k2, k3, k4, k5 = st.columns(5)
+        k1, k2, k3, k4 = st.columns(4)
         with k1:
             render_kpi_card(
-                "Attrition Probability",
-                f"{res['attrition_probability'] * 100:.2f}%",
-                "Model-estimated P(Attrition=Yes)",
-                accent="attrition" if is_yes else "indigo",
+                "Prediction",
+                friendly_pred,
+                "Model estimate, not a guarantee",
+                accent="attrition" if is_yes else "retained",
             )
         with k2:
             render_kpi_card(
-                "Retention Probability",
-                f"{res['retention_probability'] * 100:.2f}%",
-                "Model-estimated P(Attrition=No)",
-                accent="retained",
+                "Estimated Attrition Probability",
+                f"{res['attrition_probability'] * 100:.2f}%",
+                "Likelihood of leaving (model estimate)",
+                accent="attrition" if is_yes else "indigo",
             )
         with k3:
             render_kpi_card(
-                "Binary Classification",
-                res["predicted_label"],
-                f"Using threshold {res['decision_threshold']:.2f}",
-                accent="attrition" if is_yes else "retained",
+                "Estimated Retention Probability",
+                f"{res['retention_probability'] * 100:.2f}%",
+                "Likelihood of staying (model estimate)",
+                accent="retained",
             )
         with k4:
             render_kpi_card(
-                "Illustrative Risk Band",
+                "Risk Level",
                 res["risk_level"],
                 f"Low <{risk_bands['low_max']*100:.0f}% · Mod <{risk_bands['moderate_max']*100:.0f}% · High >={risk_bands['moderate_max']*100:.0f}%",
-            )
-        with k5:
-            render_kpi_card(
-                "Selected Model",
-                format_algorithm_name(res["model_name"]),
-                f"Saved threshold = {res['decision_threshold']:.2f}",
             )
 
         st.plotly_chart(
@@ -484,24 +469,18 @@ def render_individual_prediction_page() -> None:
         )
 
         st.caption(
-            f"**Probability vs. Threshold vs. Risk Band:** The estimated probability "
-            f"(`{res['attrition_probability'] * 100:.2f}%`) is compared against the saved decision threshold "
-            f"(`{res['decision_threshold']:.2f}`) to assign the binary prediction (`{res['predicted_label']}`). "
-            f"The illustrative risk category (`{res['risk_level']}`) uses separate visual bands "
-            f"(`<{risk_bands['low_max']*100:.0f}%`, `{risk_bands['low_max']*100:.0f}%–<{risk_bands['moderate_max']*100:.0f}%`, "
-            f"`>={risk_bands['moderate_max']*100:.0f}%`). For example, a 52% probability is classified as `Yes` at "
-            f"threshold `{res['decision_threshold']:.2f}` while falling in the illustrative `Moderate` band."
+            f"Note: Risk levels (`Low`, `Moderate`, `High`) are visual display bands. "
+            f"The Yes/No prediction uses the model's saved classification threshold (`{res['decision_threshold']:.2f}`)."
         )
 
-        # Individual SHAP Explanation Section
         st.markdown(
-            '<div class="section-heading">Why Did the Model Make This Prediction? (SHAP Explanation)</div>',
+            '<div class="section-heading">Why Did the Model Make This Prediction?</div>',
             unsafe_allow_html=True,
         )
         st.caption(
             "**SHAP helps us understand which employee characteristics contributed most to the model's prediction.** "
-            "Values are measured in **log-odds (logit) units**, not direct percentage-point probability shifts, and "
-            "do not prove real-world causation."
+            "Red bars show contributions toward a higher attrition prediction, and green bars show contributions "
+            "toward a lower attrition prediction. Values are in log-odds units (not direct percentage points) and do not prove causation."
         )
 
         if shap_err:
@@ -514,13 +493,13 @@ def render_individual_prediction_page() -> None:
             st.plotly_chart(_plot_individual_shap(top_df), width="stretch")
 
             table_show = top_df[
-                ["display_name", "feature_value", "shap_logit", "explanation"]
+                ["display_name", "feature_value", "direction", "shap_logit"]
             ].rename(
                 columns={
                     "display_name": "Feature",
                     "feature_value": "Employee Value",
+                    "direction": "Effect on Prediction",
                     "shap_logit": "SHAP (Log-Odds)",
-                    "explanation": "Plain-English Interpretation",
                 }
             )
             table_show["SHAP (Log-Odds)"] = table_show["SHAP (Log-Odds)"].map(
@@ -528,13 +507,18 @@ def render_individual_prediction_page() -> None:
             )
             st.dataframe(table_show, width="stretch", hide_index=True)
 
-            st.caption(
-                f"SHAP Verification (Log-Odds Space): Base logit `{shap_out['base_value_logit']:+.4f}` + "
-                f"sum of feature contributions `{shap_out['shap_sum_logit']:+.4f}` = "
-                f"final logit `{shap_out['final_logit']:+.4f}` → Sigmoid probability "
-                f"`{shap_out['reconstructed_probability'] * 100:.2f}%` "
-                f"(model probability `{shap_out['model_probability'] * 100:.2f}%`)."
-            )
+            with st.expander("Technical Model & SHAP Details"):
+                st.markdown(
+                    f"- **Model Used:** `{format_algorithm_name(res['model_name'])}`\n"
+                    f"- **Saved Classification Threshold:** `{res['decision_threshold']:.2f}` "
+                    f"(separate from risk bands `< {risk_bands['low_max']:.2f}`, "
+                    f"`{risk_bands['low_max']:.2f}–< {risk_bands['moderate_max']:.2f}`, `>= {risk_bands['moderate_max']:.2f}`)\n"
+                    f"- **Base Log-Odds (Training Average):** `{shap_out['base_value_logit']:+.4f}`\n"
+                    f"- **Sum of Feature SHAP Contributions:** `{shap_out['shap_sum_logit']:+.4f}`\n"
+                    f"- **Final Log-Odds:** `{shap_out['final_logit']:+.4f}` → Sigmoid Probability: "
+                    f"`{shap_out['reconstructed_probability'] * 100:.2f}%` "
+                    f"(Model output: `{shap_out['model_probability'] * 100:.2f}%`)"
+                )
 
     render_disclaimer()
 

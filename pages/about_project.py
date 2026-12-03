@@ -1,11 +1,13 @@
-"""Page 6 — About Project, Academic Methodology & Limitations."""
+"""Page 6 — About Project, Academic Overview & Team Responsibilities."""
 
 from __future__ import annotations
 
+import pandas as pd
 import streamlit as st
 
 import config
 from src.ui_helpers import (
+    format_algorithm_name,
     render_disclaimer,
     render_page_header,
     try_load_dataset,
@@ -13,50 +15,54 @@ from src.ui_helpers import (
 )
 
 WORKFLOW_STAGES = [
-    ("1. Dataset", "Load and verify the 1,470-row IBM HR CSV with SHA-256 hashing and schema checks."),
-    ("2. Train-Test Split", "Split 80/20 stratified (1,176 train / 294 test) before any modeling step."),
-    ("3. Preprocessing", "Impute, scale (LR/KNN), and one-hot encode inside training CV folds only."),
-    ("4. Model Training", "Compare Dummy baseline plus 5 classifiers with 5-fold StratifiedKFold CV."),
-    ("5. Evaluation", "Evaluate frozen models once on the untouched 294-row held-out test set."),
-    ("6. Saved Model", "Persist the complete pipeline, schema, and threshold (0.37) via Joblib."),
-    ("7. Prediction", "Score individual or batch CSV inputs with SHAP log-odds explanations."),
+    ("1. Load Dataset", "Load the 1,470-row IBM HR CSV file and check for missing or duplicate values."),
+    ("2. Split Data", "Split data 80/20 stratified into 1,176 training and 294 test records."),
+    ("3. Preprocess Data", "Scale numbers and encode categories using parameters fitted only on training data."),
+    ("4. Train Models", "Train Dummy baseline and 5 classifiers using 5-fold cross-validation."),
+    ("5. Evaluate Models", "Evaluate final trained models once on the 294-employee test dataset."),
+    ("6. Save Best Model", "Save the Logistic Regression pipeline, input schema, and threshold (0.37)."),
+    ("7. Make Predictions", "Predict individual or batch attrition and explain features with SHAP."),
+]
+
+TEAM_RESPONSIBILITIES = [
+    ("Prakarsh Upadhyay", "Team lead, core ML implementation and integration"),
+    ("Om Pandey", "Dataset research, problem statement and documentation"),
+    ("Sparsh Agrawal", "Preprocessing, feature engineering, EDA and visualizations"),
+    ("Shivam Gupta", "Algorithms, model evaluation, testing and application demonstration"),
 ]
 
 
 def render_about_project_page() -> None:
-    """Render structured viva-ready project documentation."""
+    """Render clear undergraduate-level project documentation."""
     render_page_header(
-        kicker=f"Academic Documentation · Project ID {config.PROJECT_ID}",
-        title="About Employee Attrition Predictor (AttritionAI)",
-        subtitle=(
-            "B.Tech Computer Science (AI/ML) Mini-Project · Academic Year 2026–27 · "
-            "Educational Decision-Support Demonstration"
-        ),
+        kicker=f"University Machine Learning Mini Project — Project ID {config.PROJECT_ID}",
+        title="About This Project",
+        subtitle="Employee Attrition Predictor (AttritionAI) — Problem Statement, ML Workflow & Limitations",
     )
 
     _, _, val_report, _ = try_load_dataset()
     artifacts, _ = try_load_model_artifacts()
 
-    st.markdown('<div class="section-heading">Problem Statement & Project Objective</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-heading">What Is Employee Attrition & Problem Statement?</div>', unsafe_allow_html=True)
     st.markdown(
         """
-        - **What is Employee Attrition?** Employee attrition refers to employees leaving an organization
-          voluntarily or involuntarily, creating recruitment costs, onboarding overhead, and loss of domain knowledge.
-        - **Problem Statement:** Given historical employee demographic, job, compensation, workload, and satisfaction
-          records, can supervised machine learning estimate whether an employee is likely to leave (`Attrition = Yes`)
-          or remain (`Attrition = No`) and explain which features contributed to that estimate?
-        - **Project Objective:** Build an end-to-end, leakage-free, explainable machine learning workflow and
-          interactive Streamlit application suitable for academic analysis and viva presentation.
+        - **What is Employee Attrition?** Employee attrition means employees leaving an organization
+          (voluntarily or otherwise), which increases hiring costs, training time, and loss of team experience.
+        - **Problem Statement:** Using historical HR records (job role, salary, tenure, overtime, and satisfaction),
+          can a supervised machine learning model estimate whether an employee is likely to leave (`Attrition = Yes`)
+          or stay (`Attrition = No`), while showing which factors influenced that prediction?
+        - **Project Objective:** Build a clear, reproducible, and explainable machine learning web application
+          for an introductory university machine learning mini project.
         """
     )
 
-    st.markdown('<div class="section-heading">End-to-End Machine Learning Workflow</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-heading">Machine Learning Workflow</div>', unsafe_allow_html=True)
     cards_html = ['<div class="workflow-grid">']
     for title, desc in WORKFLOW_STAGES:
         num, name = title.split(". ", 1)
         cards_html.append(
             f'<div class="workflow-step">'
-            f'<div class="workflow-num">Stage {num}</div>'
+            f'<div class="workflow-num">Step {num}</div>'
             f'<div class="workflow-title">{name}</div>'
             f'<div class="workflow-desc">{desc}</div>'
             f"</div>"
@@ -64,75 +70,89 @@ def render_about_project_page() -> None:
     cards_html.append("</div>")
     st.markdown("".join(cards_html), unsafe_allow_html=True)
     st.info(
-        "**Leakage Prevention Guarantee:** All preprocessing estimators (`SimpleImputer`, `StandardScaler`, "
-        "`OneHotEncoder`), feature engineering evaluations, hyperparameter tuning, and threshold optimization "
-        "occur strictly on the training partition (`n = 1,176`) and within 5-fold cross-validation."
+        "**Preventing Data Leakage:** Preprocessing steps (missing-value imputation, scaling, and one-hot encoding) "
+        "and model tuning are fitted only on the training data (1,176 employees) within cross-validation folds, "
+        "keeping the 294-employee test data isolated until final evaluation."
     )
 
     col1, col2 = st.columns(2, gap="large")
     with col1:
-        st.markdown('<div class="section-heading">Dataset & Feature Exclusion Policy</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-heading">Dataset & Feature Policy</div>', unsafe_allow_html=True)
         total_rows = val_report["dimensions"]["total_records"] if val_report else 1470
         total_cols = val_report["dimensions"]["total_columns"] if val_report else 35
         st.markdown(
             f"""
-            - **Dataset:** IBM HR Analytics Employee Attrition & Performance (`{total_rows:,}` rows × `{total_cols}` columns,
-              zero missing values, zero duplicates; `16.12%` attrition `Yes`).
-            - **Excluded Non-Predictive Columns (4):** `EmployeeNumber` (unique ID), `EmployeeCount`,
-              `StandardHours`, and `Over18` (constant across all rows).
-            - **Excluded Sensitive Attributes (3):** `Age`, `Gender`, and `MaritalStatus` are excluded from
-              prediction inputs and used only for descriptive EDA and post-hoc fairness auditing.
-            - **Important Fairness Caveat:** Excluding sensitive attributes does **not** automatically guarantee
-              fairness because correlated proxy features (such as tenure, job level, or income) remain in the data.
+            - **Dataset:** IBM HR Analytics Employee Attrition & Performance (`{total_rows:,}` records,
+              `{total_cols}` columns, `0` missing values, `0` duplicate rows; `16.12%` left, `83.88%` stayed).
+            - **Excluded Non-Predictive Columns (4):** `EmployeeNumber` (unique ID) and constant columns
+              `EmployeeCount`, `StandardHours`, and `Over18`.
+            - **Excluded Sensitive Attributes (3):** `Age`, `Gender`, and `MaritalStatus` were excluded from
+              prediction inputs and used only for data exploration and fairness checks.
+            - **Fairness Note:** Excluding sensitive columns does **not** automatically guarantee fairness,
+              because related variables (like total working years or job level) remain in the dataset.
             """
         )
 
         st.markdown('<div class="section-heading">Technologies Used</div>', unsafe_allow_html=True)
         st.markdown(
             """
-            - **Language & App:** Python, Streamlit, Plotly
-            - **Data & Visualization:** Pandas, NumPy, Matplotlib, Seaborn
-            - **Machine Learning & XAI:** Scikit-learn, Joblib, SHAP (`LinearExplainer`)
-            - **Quality Assurance:** Pytest, Streamlit `AppTest`
+            - **Programming & App:** Python, Streamlit, Plotly
+            - **Data Analysis & Plots:** Pandas, NumPy, Matplotlib, Seaborn
+            - **Machine Learning & XAI:** Scikit-learn, Joblib, SHAP
+            - **Testing:** Pytest
             """
         )
 
     with col2:
-        st.markdown('<div class="section-heading">Algorithms, Selection & Explainability</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-heading">Algorithms, Best Model & Explainable AI</div>', unsafe_allow_html=True)
         if artifacts is not None:
             meta = artifacts.metadata
             opt = meta["held_out_test_metrics"]["at_optimized_threshold"]
-            selected_line = (
-                f"**Selected Model:** `{meta['selected_algorithm']}` (`C={meta['hyperparameters']['C']}`, "
-                f"`solver='{meta['hyperparameters']['solver']}'`), chosen by highest 5-fold CV Average Precision "
-                f"(`{meta['cv_metrics']['average_precision_mean']:.4f}`), achieving held-out Test AP `{opt['average_precision']:.4f}`, "
-                f"ROC-AUC `{opt['roc_auc']:.4f}`, and F1 `{opt['f1']*100:.2f}%` at threshold `{meta['classification_threshold']:.2f}`."
+            tp_cnt = opt["tp"]
+            pos_total = opt["tp"] + opt["fn"]
+            test_total = opt["tp"] + opt["tn"] + opt["fp"] + opt["fn"]
+            model_summary = (
+                f"**Best Model Selected:** `{format_algorithm_name(str(meta['selected_algorithm']))}` achieved the highest "
+                f"5-fold cross-validation Average Precision (`{meta['cv_metrics']['average_precision_mean']:.4f}`). "
+                f"On the {test_total}-employee test set (using threshold `{meta['classification_threshold']:.2f}`), it achieved "
+                f"`{opt['accuracy']*100:.2f}%` accuracy, `{opt['precision']*100:.2f}%` precision, `{opt['recall']*100:.2f}%` recall "
+                f"(identifying **{tp_cnt} of the {pos_total}** actual attrition cases), `{opt['f1']*100:.2f}%` F1-score, "
+                f"and `{opt['roc_auc']:.4f}` ROC-AUC."
             )
         else:
-            selected_line = "**Selected Model:** Logistic Regression (see `models/model_metadata.json` once trained)."
+            model_summary = "**Best Model Selected:** Logistic Regression (see `models/model_metadata.json`)."
 
         st.markdown(
             f"""
-            - **Algorithms Compared:** `DummyClassifier` (majority-class baseline), `LogisticRegression`,
-              `DecisionTreeClassifier`, `RandomForestClassifier`, `GradientBoostingClassifier`, and `KNeighborsClassifier`.
-            - {selected_line}
-            - **Explainable AI (SHAP):** Uses `shap.LinearExplainer` with a deterministic training-only background
-              to decompose individual predictions into exact log-odds feature contributions.
+            - **Algorithms Compared:** Dummy Classifier (baseline), Logistic Regression, Decision Tree,
+              Random Forest, Gradient Boosting, and K-Nearest Neighbors (KNN).
+            - {model_summary}
+            - **Explainable AI (SHAP):** Shows which employee characteristics pushed the prediction higher
+              or lower for both the overall model and individual predictions.
             """
         )
 
-        st.markdown('<div class="section-heading">Limitations, Ethics & Future Scope</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-heading">Limitations & Future Scope</div>', unsafe_allow_html=True)
         st.markdown(
             """
-            - **Key Limitations:** Small dataset (`1,470` rows), 5.2:1 class imbalance, imperfect recall (`46.81%` on held-out test),
-              potential sampling bias, proxy variables, probability uncertainty, single-organization synthetic snapshot, and
-              **correlation does not establish causation**.
-            - **Ethical Use:** Designed strictly as an educational decision-support demonstration—not validated for real-world
-              hiring, promotion, or termination decisions.
-            - **Future Scope:** Multi-organization longitudinal datasets, temporal validation splits, drift monitoring,
-              and human-in-the-loop retention feedback studies.
+            - **Important Limitations:**
+              - Small single-company dataset (`1,470` rows) that may not reflect real companies.
+              - Imbalanced classes (`16.12%` attrition); the model caught **22 of 47** actual leavers in testing (25 were missed).
+              - Correlation is not causation—feature patterns show model associations, not guaranteed reasons why someone leaves.
+              - Intended purely as an educational demonstration, not for real hiring or firing decisions.
+            - **Future Scope:** Testing on larger multi-company datasets, tracking changes over time, and collecting domain feedback.
             """
         )
+
+    st.markdown('<div class="section-heading">Team & Assigned Responsibilities</div>', unsafe_allow_html=True)
+    team_df = pd.DataFrame(
+        TEAM_RESPONSIBILITIES,
+        columns=["Team Member", "Assigned Presentation Responsibility"],
+    )
+    st.dataframe(team_df, width="stretch", hide_index=True)
+    st.caption(
+        "Note: Responsibilities above list each team member's assigned presentation and project focus area."
+    )
 
     render_disclaimer()
 

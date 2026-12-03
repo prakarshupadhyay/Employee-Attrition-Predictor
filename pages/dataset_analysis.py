@@ -21,18 +21,18 @@ from src.ui_helpers import (
 )
 
 KEY_FEATURE_DESCRIPTIONS = [
-    ("Attrition", "Target (Yes / No)", "Whether the employee left the organization (Yes) or stayed (No)."),
-    ("OverTime", "Categorical (Yes / No)", "Whether the employee works overtime hours."),
-    ("Department", "Categorical", "Organizational unit: Sales, R&D, or Human Resources."),
-    ("JobRole", "Categorical", "Employee's functional job title (9 distinct roles)."),
-    ("MonthlyIncome", "Numerical", "Gross monthly salary in USD."),
-    ("TotalWorkingYears", "Numerical", "Total cumulative years of career work experience."),
-    ("YearsAtCompany", "Numerical", "Years spent with the current employer."),
-    ("JobSatisfaction", "Ordinal (1–4)", "Self-reported job satisfaction from 1 (Low) to 4 (Very High)."),
-    ("WorkLifeBalance", "Ordinal (1–4)", "Work-life balance rating from 1 (Bad) to 4 (Best)."),
-    ("EmployeeCount / Over18 / StandardHours", "Constant (Excluded)", "Single constant value across all rows; excluded in ML pipelines."),
-    ("EmployeeNumber", "Identifier (Excluded)", "Unique employee ID; excluded to avoid memorization."),
-    ("Age / Gender / MaritalStatus", "Demographic (Excluded)", "Reserved for EDA and fairness auditing; excluded from prediction inputs."),
+    ("Attrition", "Target Variable", "Whether the employee left the company (Yes) or stayed (No)."),
+    ("OverTime", "Model Input (Categorical)", "Whether the employee works overtime (Yes or No)."),
+    ("Department", "Model Input (Categorical)", "Company department: Sales, Research & Development, or Human Resources."),
+    ("JobRole", "Model Input (Categorical)", "Employee's job role (9 roles)."),
+    ("MonthlyIncome", "Model Input (Numerical)", "Employee's monthly salary."),
+    ("TotalWorkingYears", "Model Input (Numerical)", "Total years of work experience across career."),
+    ("YearsAtCompany", "Model Input (Numerical)", "Years spent at the current company."),
+    ("JobSatisfaction", "Model Input (Ordinal 1–4)", "Job satisfaction score from 1 (Low) to 4 (Very High)."),
+    ("WorkLifeBalance", "Model Input (Ordinal 1–4)", "Work-life balance rating from 1 (Bad) to 4 (Best)."),
+    ("EmployeeCount / Over18 / StandardHours", "Excluded (Constant)", "Same value for every employee, so removed during preprocessing."),
+    ("EmployeeNumber", "Excluded (ID)", "Unique employee ID number, removed so the model does not memorize IDs."),
+    ("Age / Gender / MaritalStatus", "Excluded (Sensitive)", "Used only for data exploration and fairness checks, not for predictions."),
 ]
 
 
@@ -62,6 +62,7 @@ def _plot_group_bar(df_grp: pd.DataFrame, title: str, x_label: str) -> go.Figure
                     for _, r in df_grp.iterrows()
                 ],
                 textposition="outside",
+                cliponaxis=False,
                 textfont={"color": PALETTE["text_primary"], "size": 11},
                 customdata=df_grp[["sample_size", "attrition_count"]].to_numpy(),
                 hovertemplate=(
@@ -75,19 +76,19 @@ def _plot_group_bar(df_grp: pd.DataFrame, title: str, x_label: str) -> go.Figure
         title=title,
         xaxis_title=x_label,
         yaxis_title="Attrition Rate (%)",
-        yaxis_range=[0, max(df_grp["attrition_rate_pct"].max() * 1.25, 15)],
+        yaxis_range=[0, max(df_grp["attrition_rate_pct"].max() * 1.28, 15)],
     )
     return apply_plotly_theme(fig, height=340)
 
 
 def render_dataset_analysis_page() -> None:
-    """Render Dataset Overview, Dataset Explorer, and Training-Split EDA."""
+    """Render Dataset Overview, Dataset Explorer, and Training Data EDA."""
     render_page_header(
-        kicker="Data Exploration · Full Snapshot & Training-Split EDA",
-        title="Dataset & Exploratory Analysis",
+        kicker="Data Exploration · Pandas & EDA",
+        title="Dataset & Analysis",
         subtitle=(
-            "Inspect dataset quality, filter employee records safely, and explore statistical "
-            "attrition patterns without leaking held-out test records into modeling decisions."
+            "Inspect the dataset structure, filter employee records, and view key patterns "
+            "observed in the training data."
         ),
     )
 
@@ -118,21 +119,22 @@ def render_dataset_analysis_page() -> None:
         with c1:
             render_kpi_card("Rows", f"{dims['total_records']:,}", "Employee records")
         with c2:
-            render_kpi_card("Columns", f"{dims['total_columns']}", f"{dims['predictor_column_count']} predictors + target")
+            render_kpi_card("Columns", f"{dims['total_columns']}", "34 predictors + 1 target")
         with c3:
-            render_kpi_card("Missing Cells", f"{qual['total_missing_cells']}", "Across all columns", accent="retained")
+            render_kpi_card("Missing Values", f"{qual['total_missing_cells']}", "Across all columns", accent="retained")
         with c4:
-            render_kpi_card("Duplicates", f"{qual['duplicate_rows']}", "Exact duplicate rows", accent="retained")
+            render_kpi_card("Duplicate Rows", f"{qual['duplicate_rows']}", "Exact duplicates", accent="retained")
         with c5:
-            render_kpi_card("Numerical", f"{len(groups['numerical_features'])}", "Predictor columns")
+            render_kpi_card("Numerical", f"{len(groups['numerical_features'])}", "Original columns")
         with c6:
-            render_kpi_card("Categorical", f"{len(groups['categorical_features'])}", "Predictor columns")
+            render_kpi_card("Categorical", f"{len(groups['categorical_features'])}", "Original columns")
 
         st.markdown(
             '<div class="insight-strip">'
-            "<strong>Target Variable (<code>Attrition</code>):</strong> Represents whether an employee left "
-            "the company (<code>Yes</code> = 237 records, 16.12%) or remained (<code>No</code> = 1,233 records, 83.88%). "
-            "Because the dataset is imbalanced (5.2 : 1), evaluating models solely on accuracy would be misleading."
+            "<strong>What is <code>Attrition</code>?</strong> It is our target column showing whether an "
+            "employee left the company (<code>Yes</code> = 237, 16.12%) or stayed (<code>No</code> = 1,233, 83.88%). "
+            "Out of the 34 original predictor columns, <strong>27</strong> are used as model inputs after removing "
+            "4 non-informative columns and 3 sensitive personal attributes."
             "</div>",
             unsafe_allow_html=True,
         )
@@ -142,13 +144,23 @@ def render_dataset_analysis_page() -> None:
         st.dataframe(df.head(n_preview), width="stretch")
 
         st.markdown(
-            '<div class="section-heading">Important Feature Descriptions</div>',
+            '<div class="section-heading">Important Column Descriptions</div>',
             unsafe_allow_html=True,
         )
         desc_df = pd.DataFrame(
-            KEY_FEATURE_DESCRIPTIONS, columns=["Feature", "Type / Role", "Description"]
+            KEY_FEATURE_DESCRIPTIONS, columns=["Column", "Role in Project", "Description"]
         )
         st.dataframe(desc_df, width="stretch", hide_index=True)
+
+        with st.expander("Technical Validation & File Integrity Details"):
+            const_names = [c["column"] for c in qual["constant_columns"]]
+            st.markdown(
+                f"- **File Path:** `{meta.get('relative_path')}`\n"
+                f"- **File Size:** `{meta.get('file_size_bytes', 0):,} bytes`\n"
+                f"- **SHA-256 Hash:** `{meta.get('sha256')}`\n"
+                f"- **Constant Columns Detected:** `{const_names}`\n"
+                f"- **Class Imbalance Ratio:** `{val_report['target_distribution']['imbalance_ratio_majority_to_minority']}:1`"
+            )
 
     # ------------------------------------------------------------------
     # Tab 2: Dataset Explorer
@@ -202,7 +214,7 @@ def render_dataset_analysis_page() -> None:
         with m2:
             yes_match = int((filtered["Attrition"] == "Yes").sum())
             rate_match = round((yes_match / len(filtered)) * 100, 2) if len(filtered) else 0.0
-            render_kpi_card("Matching Attrition", f"{rate_match:.2f}%", f"{yes_match:,} left in selection", accent="attrition")
+            render_kpi_card("Attrition in Selection", f"{rate_match:.2f}%", f"{yes_match:,} left", accent="attrition")
         with m3:
             csv_bytes = filtered.to_csv(index=False).encode("utf-8")
             st.download_button(
@@ -215,24 +227,24 @@ def render_dataset_analysis_page() -> None:
             )
 
         if filtered.empty:
-            st.info("No records match the current filter combination. Click 'Reset Filters' to clear.")
+            st.info("No records match these filters. Click 'Reset Filters' to clear.")
         else:
             st.dataframe(filtered, width="stretch", height=420)
 
     # ------------------------------------------------------------------
-    # Tab 3: Exploratory Data Analysis (Training Partition Only)
+    # Tab 3: Exploratory Data Analysis (Training Data Only)
     # ------------------------------------------------------------------
     with tab_eda:
         if split_manifest and "train_indices" in split_manifest:
             eda_df = df.loc[split_manifest["train_indices"]].copy()
-            eda_scope = f"Training Partition, n = {len(eda_df):,}"
+            eda_scope = f"Training Data, n={len(eda_df):,}"
         else:
             eda_df = df.copy()
-            eda_scope = f"Full Dataset, n = {len(eda_df):,}"
+            eda_scope = f"Full Dataset, n={len(eda_df):,}"
 
         st.info(
-            f"Exploratory charts below are computed on **{eda_scope}** so held-out test records "
-            "are never inspected for modeling decisions. Note: Statistical associations do not imply causation."
+            f"These charts use the **{eda_scope}** so the test data stays unseen during analysis. "
+            "Note: Observed patterns show statistical association, not proof of causation."
         )
 
         binned = add_binned_analysis_columns(eda_df)
@@ -241,40 +253,40 @@ def render_dataset_analysis_page() -> None:
         with r1_1:
             ot_grp = _compute_group_rates(binned, "OverTime")
             st.plotly_chart(
-                _plot_group_bar(ot_grp, f"Attrition Rate by Overtime ({eda_scope})", "OverTime"),
+                _plot_group_bar(ot_grp, f"Attrition by Overtime ({eda_scope})", "Overtime"),
                 width="stretch",
             )
             st.caption(
-                "Employees working overtime show more than double the attrition rate compared to those without overtime in this sample."
+                "Employees who worked overtime had a higher observed attrition rate than employees who did not work overtime."
             )
         with r1_2:
             dept_grp = _compute_group_rates(binned, "Department")
             st.plotly_chart(
-                _plot_group_bar(dept_grp, f"Attrition Rate by Department ({eda_scope})", "Department"),
+                _plot_group_bar(dept_grp, f"Attrition by Department ({eda_scope})", "Department"),
                 width="stretch",
             )
             st.caption(
-                "Sales and Human Resources exhibit higher observed attrition percentages than Research & Development."
+                "Sales and Human Resources had higher attrition rates than Research & Development in this sample."
             )
 
         r2_1, r2_2 = st.columns(2, gap="large")
         with r2_1:
             js_grp = _compute_group_rates(binned, "JobSatisfaction")
             st.plotly_chart(
-                _plot_group_bar(js_grp, f"Attrition Rate by Job Satisfaction ({eda_scope})", "Job Satisfaction (1=Low, 4=Very High)"),
+                _plot_group_bar(js_grp, f"Attrition by Job Satisfaction ({eda_scope})", "Job Satisfaction (1=Low, 4=Very High)"),
                 width="stretch",
             )
             st.caption(
-                "Lower job satisfaction scores (level 1) correspond to higher attrition rates than very high satisfaction (level 4)."
+                "Employees with low job satisfaction (1) showed a higher observed attrition rate than those with high satisfaction (4)."
             )
         with r2_2:
             wlb_grp = _compute_group_rates(binned, "WorkLifeBalance")
             st.plotly_chart(
-                _plot_group_bar(wlb_grp, f"Attrition Rate by Work-Life Balance ({eda_scope})", "Work-Life Balance (1=Bad, 4=Best)"),
+                _plot_group_bar(wlb_grp, f"Attrition by Work-Life Balance ({eda_scope})", "Work-Life Balance (1=Bad, 4=Best)"),
                 width="stretch",
             )
             st.caption(
-                "Employees reporting poor work-life balance (level 1, smaller sample size) have noticeably higher attrition than higher balance tiers."
+                "Poor work-life balance (level 1, smaller group size) is associated with higher observed attrition."
             )
 
         r3_1, r3_2 = st.columns(2, gap="large")
@@ -286,11 +298,11 @@ def render_dataset_analysis_page() -> None:
             )
             inc_grp = inc_grp.sort_values("group_label")
             st.plotly_chart(
-                _plot_group_bar(inc_grp, f"Attrition Rate by Monthly Income Band ({eda_scope})", "Monthly Income (USD)"),
+                _plot_group_bar(inc_grp, f"Attrition by Monthly Income ({eda_scope})", "Monthly Income Group"),
                 width="stretch",
             )
             st.caption(
-                "Attrition is highest in the lowest compensation tier (< $3,000/month) and decreases steadily in higher pay bands."
+                "Lower monthly income groups (< 3,000) show higher observed attrition than higher income groups."
             )
         with r3_2:
             ten_grp = _compute_group_rates(binned, "TenureGroup")
@@ -300,11 +312,11 @@ def render_dataset_analysis_page() -> None:
             )
             ten_grp = ten_grp.sort_values("group_label")
             st.plotly_chart(
-                _plot_group_bar(ten_grp, f"Attrition Rate by Company Tenure ({eda_scope})", "Years at Company"),
+                _plot_group_bar(ten_grp, f"Attrition by Years at Company ({eda_scope})", "Years at Company"),
                 width="stretch",
             )
             st.caption(
-                "Newer employees (0–1 years at company) exhibit substantially higher turnover than long-tenured employees (10+ years)."
+                "Employees in their first 0–1 years at the company had much higher attrition than employees with 10+ years."
             )
 
         st.markdown(
@@ -331,8 +343,8 @@ def render_dataset_analysis_page() -> None:
         apply_plotly_theme(fig_hm, height=580)
         st.plotly_chart(fig_hm, width="stretch")
         st.caption(
-            "Strong positive correlations appear among experience and tenure variables (e.g., JobLevel with MonthlyIncome, "
-            "and YearsAtCompany with YearsWithCurrManager). Correlation reflects linear association, not causation."
+            "Related career features (such as JobLevel and MonthlyIncome, or YearsAtCompany and YearsWithCurrManager) "
+            "move together. Remember that correlation does not prove causation."
         )
 
     render_disclaimer()

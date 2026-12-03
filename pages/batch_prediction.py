@@ -1,4 +1,4 @@
-"""Page 5 — Batch CSV Attrition Prediction & Export."""
+"""Page 5 — Batch Prediction via CSV Upload."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _build_sample_and_template_csv(
     run_id: str,
     input_features: tuple[str, ...],
 ) -> tuple[bytes, bytes]:
-    """Build a 6-row training-partition sample CSV and a blank header template CSV."""
+    """Build a 6-row training-data sample CSV and a blank header template CSV."""
     _ = run_id
     raw_df = pd.read_csv(config.RAW_DATASET_PATH, encoding="utf-8-sig")
     split = json.loads(config.SPLIT_MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -46,11 +46,7 @@ def inspect_batch_dataframe(
     uploaded_df: pd.DataFrame,
     feature_schema: dict[str, Any],
 ) -> tuple[list[str], list[str]]:
-    """Validate uploaded batch CSV rows transparently without discarding records silently.
-
-    Returns:
-        ``(blocking_errors, warnings)``
-    """
+    """Validate uploaded CSV rows clearly without dropping incomplete records."""
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -62,21 +58,19 @@ def inspect_batch_dataframe(
     missing_cols = [c for c in expected_cols if c not in uploaded_df.columns]
     if missing_cols:
         errors.append(
-            f"Missing {len(missing_cols)} required feature column(s): {missing_cols}"
+            f"Missing {len(missing_cols)} required column(s): {missing_cols}"
         )
         return errors, warnings
 
-    # Check missing/null values row by row
     subset = uploaded_df[expected_cols]
     null_rows = subset[subset.isna().any(axis=1)]
     if not null_rows.empty:
         row_nums = [int(i) + 1 for i in null_rows.index[:10]]
         errors.append(
-            f"Found missing/blank values in {len(null_rows)} row(s) (1-based rows: {row_nums}). "
-            "No records were discarded—please fill missing values or remove incomplete rows before running predictions."
+            f"Found missing/blank values in {len(null_rows)} row(s) (rows: {row_nums}). "
+            "No records were dropped—please fill in missing values or remove incomplete rows."
         )
 
-    # Check numeric parsing, non-negativity, and career-tenure logic per row
     numeric_cols = [
         c for c in feature_schema["numeric_features"] if c in expected_cols
     ]
@@ -89,11 +83,10 @@ def inspect_batch_dataframe(
             bad_numeric_cols.append(f"{col} (rows {bad_rows})")
     if bad_numeric_cols:
         errors.append(
-            f"Non-numeric values found in numeric column(s): {', '.join(bad_numeric_cols)}."
+            f"Non-numeric values found in number column(s): {', '.join(bad_numeric_cols)}."
         )
 
     if not errors:
-        # Check logical tenure relationships for each row
         logic_issues: list[str] = []
         for idx, row in subset.iterrows():
             row_errs = validate_employee_form_logic(row.to_dict())
@@ -103,10 +96,9 @@ def inspect_batch_dataframe(
                     break
         if logic_issues:
             errors.append(
-                "Logical consistency check failed on uploaded rows: " + " | ".join(logic_issues)
+                "Please check experience numbers on these rows: " + " | ".join(logic_issues)
             )
 
-    # Warn cleanly about unseen categorical labels (handled by OneHotEncoder ignore)
     allowed_cats = feature_schema["categorical_allowed_values"]
     unseen_notes: list[str] = []
     for col, allowed_vals in allowed_cats.items():
@@ -114,12 +106,12 @@ def inspect_batch_dataframe(
             vals = subset[col].dropna().astype(str).str.strip()
             unseen = sorted(set(vals.unique()) - set(allowed_vals))
             if unseen:
-                unseen_notes.append(f"`{col}` unseen value(s): {unseen}")
+                unseen_notes.append(f"`{col}` unknown value(s): {unseen}")
     if unseen_notes:
         warnings.append(
-            "Unrecognized categorical values detected ("
+            "Unrecognized category values found ("
             + "; ".join(unseen_notes)
-            + "). The preprocessing pipeline safely ignores unseen categories via OneHotEncoder(handle_unknown='ignore')."
+            + "). The preprocessing pipeline handles unknown categories automatically."
         )
 
     return errors, warnings
@@ -130,39 +122,37 @@ def _plot_batch_summary(result_df: pd.DataFrame) -> go.Figure:
     fig = go.Figure(
         data=[
             go.Bar(
-                x=["Predicted Retained (No)", "Predicted Attrition (Yes)"],
+                x=["Predicted to Stay (No)", "Predicted to Leave (Yes)"],
                 y=[int(counts["No"]), int(counts["Yes"])],
                 marker_color=[PALETTE["retained"], PALETTE["attrition"]],
                 text=[f"{int(counts['No'])}", f"{int(counts['Yes'])}"],
                 textposition="outside",
+                cliponaxis=False,
                 textfont={"color": PALETTE["text_primary"], "size": 13},
                 width=0.42,
             )
         ]
     )
     fig.update_layout(
-        title="Batch Prediction Distribution",
+        title="Batch Prediction Summary",
         yaxis_title="Employee Count",
-        yaxis_range=[0, max(int(counts.max()) * 1.22, 5)],
+        yaxis_range=[0, max(int(counts.max()) * 1.24, 5)],
     )
     return apply_plotly_theme(fig, height=320)
 
 
 def render_batch_prediction_page() -> None:
-    """Render CSV download templates, upload validation, and batch predictions."""
+    """Render simplified CSV batch prediction workflow."""
     render_page_header(
-        kicker="Bulk Scoring · CSV Upload & Export",
+        kicker="Batch Prediction",
         title="Batch Employee Prediction",
-        subtitle=(
-            "Upload a CSV file matching the 27-feature model schema to score multiple employees "
-            "while preserving original row order and input columns."
-        ),
+        subtitle="Upload a CSV file containing employee details to predict attrition for multiple employees at once.",
     )
 
     artifacts, model_err = try_load_model_artifacts()
     if model_err or artifacts is None:
         st.error(
-            f"Prediction artifacts are unavailable: {model_err}\n\n"
+            f"Trained model files are unavailable: {model_err}\n\n"
             "Run `python -m src.train` from the terminal before using Batch Prediction."
         )
         return
@@ -174,21 +164,20 @@ def render_batch_prediction_page() -> None:
     )
 
     st.markdown(
-        '<div class="section-heading">1. Sample CSV & Input Template</div>',
+        '<div class="section-heading">1. Download Sample CSV or Blank Template</div>',
         unsafe_allow_html=True,
     )
     d1, d2 = st.columns(2)
     with d1:
         st.download_button(
-            label="Download Sample CSV (6 Training Records)",
+            label="Download Sample CSV (6 Employees)",
             data=sample_bytes,
             file_name="sample_employees_batch.csv",
             mime="text/csv",
             width="stretch",
         )
         st.caption(
-            "Contains 6 legitimate records from the training partition (3 retained, 3 attrited) "
-            "formatted with the exact 27 model input columns."
+            "Includes 6 sample employees from the training data with all 27 required columns."
         )
     with d2:
         st.download_button(
@@ -199,22 +188,22 @@ def render_batch_prediction_page() -> None:
             width="stretch",
         )
         st.caption(
-            "Blank CSV template containing only the 27 required input column headers."
+            "Empty CSV spreadsheet containing the exact 27 column names."
         )
 
     st.markdown(
-        '<div class="section-heading">2. Upload CSV & Validate</div>',
+        '<div class="section-heading">2. Upload Your CSV File</div>',
         unsafe_allow_html=True,
     )
     uploaded_file = st.file_uploader(
-        "Choose a CSV file for batch prediction",
+        "Choose a CSV file to predict attrition",
         type=["csv"],
-        help="CSV must contain all 27 model input features.",
+        help="Your CSV file must include all 27 employee input columns.",
     )
 
     if uploaded_file is None:
         st.info(
-            "Upload a CSV file above (or download the Sample CSV to test the workflow in under a minute)."
+            "Upload a CSV file above—or click 'Download Sample CSV' and upload it right back to try a live batch prediction."
         )
         render_disclaimer()
         return
@@ -227,11 +216,11 @@ def render_batch_prediction_page() -> None:
     try:
         uploaded_df = pd.read_csv(uploaded_file, encoding="utf-8-sig")
     except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError) as exc:
-        st.error(f"Malformed CSV file could not be parsed: {exc}")
+        st.error(f"Could not read this CSV file: {exc}")
         render_disclaimer()
         return
 
-    st.caption(f"Uploaded Preview (`{uploaded_file.name}` — {len(uploaded_df):,} rows × {len(uploaded_df.columns)} columns)")
+    st.caption(f"Preview of `{uploaded_file.name}` ({len(uploaded_df):,} rows × {len(uploaded_df.columns)} columns)")
     st.dataframe(uploaded_df.head(10), width="stretch")
 
     blocking_errors, warnings = inspect_batch_dataframe(uploaded_df, schema)
@@ -245,19 +234,19 @@ def render_batch_prediction_page() -> None:
         return
 
     st.success(
-        f"Validation passed: {len(uploaded_df):,} record(s) contain all {len(schema['input_features'])} required model features."
+        f"Ready: {len(uploaded_df):,} employee record(s) validated with all {len(schema['input_features'])} required columns."
     )
 
     if st.button("Run Prediction", type="primary"):
         try:
-            with st.spinner("Running batch predictions..."):
+            with st.spinner("Predicting attrition for uploaded employees..."):
                 result_df = predict_batch(uploaded_df, artifacts=artifacts)
             st.session_state["last_batch_result"] = {
                 "filename": uploaded_file.name,
                 "df": result_df,
             }
         except PredictionError as exc:
-            st.error(f"Batch prediction error: {exc}")
+            st.error(f"Could not run batch prediction: {exc}")
 
     saved_batch = st.session_state.get("last_batch_result")
     if saved_batch and saved_batch.get("filename") == uploaded_file.name:
@@ -267,16 +256,16 @@ def render_batch_prediction_page() -> None:
         no_n = int((res_df["predicted_label"] == "No").sum())
 
         st.markdown(
-            '<div class="section-heading">3. Batch Prediction Results</div>',
+            '<div class="section-heading">3. Prediction Results & Download</div>',
             unsafe_allow_html=True,
         )
         m1, m2, m3 = st.columns(3)
         with m1:
-            render_kpi_card("Employees Processed", f"{total_n:,}", "Row order preserved")
+            render_kpi_card("Employees Processed", f"{total_n:,}", "Original row order preserved")
         with m2:
-            render_kpi_card("Predicted Attrition (Yes)", f"{yes_n:,}", f"Threshold = {artifacts.threshold_info['optimized_threshold']:.2f}", accent="attrition")
+            render_kpi_card("Predicted to Leave (Yes)", f"{yes_n:,}", "Flagged above threshold", accent="attrition")
         with m3:
-            render_kpi_card("Predicted Retention (No)", f"{no_n:,}", "Below decision threshold", accent="retained")
+            render_kpi_card("Predicted to Stay (No)", f"{no_n:,}", "Below threshold", accent="retained")
 
         st.plotly_chart(_plot_batch_summary(res_df), width="stretch")
         st.dataframe(res_df, width="stretch", height=380)

@@ -1,8 +1,8 @@
-"""AttritionAI — Employee Attrition Intelligence (Phase 3 Multipage App).
+"""AttritionAI — Employee Attrition Prediction (Multipage Streamlit App).
 
-Application shell providing unified sidebar branding, artifact health status,
-and single-source navigation across all six application pages. Never triggers
-model training on page load or refresh.
+Application shell providing unified sidebar navigation and dataset/model
+readiness status across all six pages. Never triggers model training on startup
+or refresh.
 """
 
 from __future__ import annotations
@@ -11,20 +11,21 @@ import streamlit as st
 
 import config
 from src.ui_helpers import (
+    format_algorithm_name,
     inject_design_system,
     try_load_dataset,
     try_load_model_artifacts,
 )
 
 st.set_page_config(
-    page_title=config.APP_TITLE,
+    page_title="AttritionAI — Employee Attrition Prediction",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 
 def _render_sidebar_shell() -> None:
-    """Render branding and live dataset/model status in the persistent sidebar."""
+    """Render branding and simplified dataset/model readiness in the sidebar."""
     df, _, _, ds_err = try_load_dataset()
     artifacts, model_err = try_load_model_artifacts()
 
@@ -34,7 +35,7 @@ def _render_sidebar_shell() -> None:
             <div class="sidebar-brand">
                 <div class="sidebar-brand-title">AttritionAI</div>
                 <p class="sidebar-brand-sub">
-                    Employee Attrition Intelligence · Project ID {config.PROJECT_ID}
+                    Employee Attrition Prediction · Project ID {config.PROJECT_ID}
                 </p>
             </div>
             """,
@@ -54,14 +55,9 @@ def _render_sidebar_shell() -> None:
             else '<span class="status-pill pill-warn">Unavailable</span>'
         )
         selected_algo = (
-            artifacts.metadata["selected_algorithm"]
+            format_algorithm_name(artifacts.metadata["selected_algorithm"])
             if artifacts is not None
             else "Not loaded"
-        )
-        thr_text = (
-            f"{artifacts.threshold_info['optimized_threshold']:.2f}"
-            if artifacts is not None
-            else "N/A"
         )
 
         st.markdown(
@@ -76,12 +72,8 @@ def _render_sidebar_shell() -> None:
                     {model_pill}
                 </div>
                 <div class="status-row">
-                    <span>Algorithm</span>
+                    <span>Best Model</span>
                     <span class="status-pill pill-accent">{selected_algo}</span>
-                </div>
-                <div class="status-row">
-                    <span>Threshold</span>
-                    <span><code>{thr_text}</code></span>
                 </div>
             </div>
             """,
@@ -90,7 +82,7 @@ def _render_sidebar_shell() -> None:
 
 
 def main() -> None:
-    """Configure navigation across the six application pages."""
+    """Configure unified sidebar navigation across the six application pages."""
     inject_design_system()
 
     pages = [

@@ -96,7 +96,7 @@ def test_individual_prediction_ui_interaction_and_persistence() -> None:
     high_btn = next(b for b in at.button if b.label == "Load High-Risk Example")
     high_btn.click().run()
     assert not at.exception
-    assert "High-Risk Demonstration Example" in at.info[0].value
+    assert "High-risk example loaded" in at.info[0].value
 
     # Click 'Predict Attrition'
     pred_btn = next(b for b in at.button if b.label == "Predict Attrition")
@@ -113,7 +113,7 @@ def test_individual_prediction_ui_interaction_and_persistence() -> None:
     low_btn = next(b for b in at.button if b.label == "Load Low-Risk Example")
     low_btn.click().run()
     assert not at.exception
-    assert "Low-Risk Demonstration Example" in at.info[0].value
+    assert "Low-risk example loaded" in at.info[0].value
 
     pred_btn = next(b for b in at.button if b.label == "Predict Attrition")
     pred_btn.click().run()

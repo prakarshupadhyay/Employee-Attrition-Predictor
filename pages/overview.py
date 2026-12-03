@@ -1,4 +1,4 @@
-"""Page 1 — Executive Workforce & Model Overview."""
+"""Page 1 — Project Overview."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from src.ui_helpers import (
 
 def _chart_attrition_distribution(yes_count: int, no_count: int) -> go.Figure:
     total = yes_count + no_count
-    labels = ["Retained (No)", "Left Organization (Yes)"]
+    labels = ["Stayed (No)", "Left (Yes)"]
     counts = [no_count, yes_count]
     pcts = [round((c / total) * 100, 2) if total else 0.0 for c in counts]
     fig = go.Figure(
@@ -41,7 +41,7 @@ def _chart_attrition_distribution(yes_count: int, no_count: int) -> go.Figure:
         ]
     )
     fig.update_layout(
-        title="Attrition Distribution (Full Dataset, n=1,470)",
+        title="Employees Who Stayed vs. Left (Full Dataset, n=1,470)",
         yaxis_title="Employee Count",
         yaxis_range=[0, max(counts) * 1.20 if counts else 10],
     )
@@ -122,13 +122,13 @@ def _chart_rate_bars(
 
 
 def render_overview_page() -> None:
-    """Render the executive overview dashboard."""
+    """Render the simplified Project Overview dashboard."""
     render_page_header(
-        kicker=f"Project ID {config.PROJECT_ID} · Executive Overview",
-        title=config.APP_TITLE,
+        kicker=f"Project ID {config.PROJECT_ID} · Project Overview",
+        title="Employee Attrition Prediction",
         subtitle=(
-            "Interactive workforce analytics and supervised machine learning decision-support "
-            "application built on the IBM HR Employee Attrition dataset."
+            "This project uses machine learning to predict whether an employee is likely "
+            "to leave a company. It also helps us understand patterns in employee attrition."
         ),
     )
 
@@ -136,7 +136,7 @@ def render_overview_page() -> None:
     if ds_err or df is None or val_report is None:
         st.error(
             f"Unable to load the employee attrition dataset: {ds_err}\n\n"
-            f"Place the unmodified CSV at `{config.RAW_DATASET_PATH}` and reload."
+            f"Place the CSV file at `{config.RAW_DATASET_PATH}` and reload."
         )
         return
 
@@ -154,20 +154,14 @@ def render_overview_page() -> None:
     if artifacts is not None:
         opt_metrics = artifacts.metadata["held_out_test_metrics"]["at_optimized_threshold"]
         test_acc_str = f"{opt_metrics['accuracy'] * 100:.2f}%"
-        test_note = (
-            f"Held-out test (n={dims['total_records'] - artifacts.metadata['dataset_dimensions']['train_records']}, "
-            f"thr={artifacts.threshold_info['optimized_threshold']:.2f})"
-        )
-        model_note = (
-            f"CV AP {artifacts.metadata['cv_metrics']['average_precision_mean']:.4f} · "
-            f"Test F1 {opt_metrics['f1'] * 100:.2f}%"
-        )
+        test_count = dims["total_records"] - artifacts.metadata["dataset_dimensions"]["train_records"]
+        test_note = f"Test data ({test_count} employees)"
+        model_note = f"Selected via cross-validation"
     else:
         test_acc_str = "N/A"
-        test_note = "Run python -m src.train"
-        model_note = "Artifact not loaded"
+        test_note = "Model not trained"
+        model_note = "Model not loaded"
 
-    # Primary KPI Strip (Dataset metrics clearly distinguished from Held-Out Model metrics)
     c1, c2, c3, c4, c5, c6 = st.columns(6)
     with c1:
         render_kpi_card(
@@ -178,48 +172,45 @@ def render_overview_page() -> None:
         )
     with c2:
         render_kpi_card(
-            "Retained (No)",
+            "Employees Retained",
             f"{target['no_count']:,}",
-            f"{target['retained_rate_pct']:.2f}% of dataset",
+            f"{target['retained_rate_pct']:.2f}% stayed",
             accent="retained",
         )
     with c3:
         render_kpi_card(
-            "Left (Yes)",
+            "Employees Who Left",
             f"{target['yes_count']:,}",
-            f"{target['attrition_rate_pct']:.2f}% of dataset",
+            f"{target['attrition_rate_pct']:.2f}% left",
             accent="attrition",
         )
     with c4:
         render_kpi_card(
             "Attrition Rate",
             f"{target['attrition_rate_pct']:.2f}%",
-            f"Imbalance {target['imbalance_ratio_majority_to_minority']}:1",
+            f"Ratio {target['imbalance_ratio_majority_to_minority']}:1",
             accent="attrition",
         )
     with c5:
         render_kpi_card(
-            "Selected Model",
+            "Best Model",
             selected_model,
             model_note,
             accent="indigo",
         )
     with c6:
         render_kpi_card(
-            "Held-Out Accuracy",
+            "Test Accuracy",
             test_acc_str,
             test_note,
             accent="retained",
         )
 
-    # Navigation shortcuts for presentation flow
     st.markdown(
         '<div class="insight-strip">'
-        "<strong>About this Application:</strong> AttritionAI analyzes historical HR snapshots to "
-        "identify attrition patterns, compare six classification algorithms on imbalanced data, and "
-        "estimate individual or batch attrition risk with SHAP explanations. "
-        "<em>Descriptive counts reflect the full 1,470-row snapshot; group attrition rates below come "
-        "from the 1,176-row training partition to preserve held-out test isolation.</em>"
+        "Employee counts above summarize the full 1,470-employee dataset. "
+        "Group attrition rates below are shown from the 1,176-employee training data "
+        "so the 294-employee test data remains untouched for final model evaluation."
         "</div>",
         unsafe_allow_html=True,
     )
@@ -239,7 +230,7 @@ def render_overview_page() -> None:
         st.warning(f"Model artifact note: {model_err}")
 
     st.markdown(
-        '<div class="section-heading">Key Workforce Attrition Patterns</div>',
+        '<div class="section-heading">Key Attrition Patterns</div>',
         unsafe_allow_html=True,
     )
 
@@ -249,9 +240,8 @@ def render_overview_page() -> None:
         dept_rows = biv["Department"]
         ot_rows = biv["OverTime"]
         role_rows = biv["JobRole"]
-        scope_label = "Training Partition, n = 1,176"
+        scope_label = "Training Data, n=1,176"
     else:
-        # Fallback computation directly from loaded dataset if eda_summary.json missing
         def _quick_biv(col_name: str) -> list[dict]:
             grp = (
                 df.assign(_y=(df[config.TARGET_COLUMN] == config.POSITIVE_CLASS).astype(int))
@@ -272,7 +262,7 @@ def render_overview_page() -> None:
         dept_rows = _quick_biv("Department")
         ot_rows = _quick_biv("OverTime")
         role_rows = _quick_biv("JobRole")
-        scope_label = f"Full Dataset, n = {len(df):,}"
+        scope_label = f"Full Dataset, n={len(df):,}"
 
     r1_c1, r1_c2 = st.columns(2, gap="large")
     with r1_c1:
@@ -282,27 +272,21 @@ def render_overview_page() -> None:
         )
     with r1_c2:
         st.plotly_chart(
-            _chart_rate_bars(
-                ot_rows,
-                title=f"Attrition by Overtime (Train n=1,176)" if eda_summary else f"Attrition by Overtime ({scope_label})",
-            ),
+            _chart_rate_bars(ot_rows, title=f"Attrition by Overtime ({scope_label})"),
             width="stretch",
         )
 
     r2_c1, r2_c2 = st.columns(2, gap="large")
-    with r2_1 if False else r2_c1:
+    with r2_c1:
         st.plotly_chart(
-            _chart_rate_bars(
-                dept_rows,
-                title=f"Attrition by Department (Train n=1,176)" if eda_summary else f"Attrition by Department ({scope_label})",
-            ),
+            _chart_rate_bars(dept_rows, title=f"Attrition by Department ({scope_label})"),
             width="stretch",
         )
     with r2_c2:
         st.plotly_chart(
             _chart_rate_bars(
                 role_rows,
-                title=f"Attrition by Job Role (Train n=1,176)" if eda_summary else f"Attrition by Job Role ({scope_label})",
+                title=f"Attrition by Job Role ({scope_label})",
                 horizontal=True,
                 height=360,
             ),
@@ -310,7 +294,7 @@ def render_overview_page() -> None:
         )
 
     st.markdown(
-        '<div class="section-heading">Workforce & Model Snapshot Tables</div>',
+        '<div class="section-heading">Department & Model Summary</div>',
         unsafe_allow_html=True,
     )
     t_col1, t_col2 = st.columns(2, gap="large")
@@ -320,8 +304,8 @@ def render_overview_page() -> None:
         ].rename(
             columns={
                 "group": "Department",
-                "sample_size": "Sample Size (n)",
-                "attrition_count": "Employees Left",
+                "sample_size": "Employees (n)",
+                "attrition_count": "Left",
                 "attrition_rate_pct": "Attrition Rate (%)",
             }
         )
@@ -333,20 +317,30 @@ def render_overview_page() -> None:
             m_meta = artifacts.metadata
             opt = m_meta["held_out_test_metrics"]["at_optimized_threshold"]
             snap_rows = [
-                {"Property": "Selected Algorithm", "Value": str(m_meta["selected_algorithm"])},
-                {"Property": "Decision Threshold (Train OOF)", "Value": f"{m_meta['classification_threshold']:.2f}"},
-                {"Property": "Training CV Avg. Precision", "Value": f"{m_meta['cv_metrics']['average_precision_mean']:.4f}"},
-                {"Property": "Held-Out Test Avg. Precision", "Value": f"{opt['average_precision']:.4f}"},
-                {"Property": "Held-Out Test ROC-AUC", "Value": f"{opt['roc_auc']:.4f}"},
-                {"Property": "Held-Out Test Recall / Precision", "Value": f"{opt['recall']*100:.2f}% / {opt['precision']*100:.2f}%"},
+                {"Metric": "Selected Model", "Result": format_algorithm_name(str(m_meta["selected_algorithm"]))},
+                {"Metric": "Test Accuracy", "Result": f"{opt['accuracy']*100:.2f}%"},
+                {"Metric": "Precision / Recall", "Result": f"{opt['precision']*100:.2f}% / {opt['recall']*100:.2f}%"},
+                {"Metric": "F1-Score", "Result": f"{opt['f1']*100:.2f}%"},
+                {"Metric": "ROC-AUC", "Result": f"{opt['roc_auc']:.4f}"},
+                {"Metric": "Average Precision", "Result": f"{opt['average_precision']:.4f}"},
             ]
         else:
             snap_rows = [
-                {"Property": "Model Status", "Value": "Not trained yet"},
-                {"Property": "Dataset SHA-256", "Value": str(meta["sha256"])[:16] + "..."},
+                {"Metric": "Model Status", "Result": "Not trained yet"},
+                {"Metric": "Dataset Rows", "Result": f"{len(df):,}"},
             ]
-        st.caption("Frozen Model Summary (Held-Out Test n = 294)")
+        st.caption("Best Model Summary (Test Data, n=294)")
         st.dataframe(pd.DataFrame(snap_rows), width="stretch", hide_index=True)
+
+    if artifacts is not None:
+        with st.expander("Technical Model Details"):
+            m_meta = artifacts.metadata
+            st.markdown(
+                f"- **Training Run ID:** `{m_meta['run_id']}`\n"
+                f"- **Cross-Validation Average Precision:** `{m_meta['cv_metrics']['average_precision_mean']:.4f}`\n"
+                f"- **Saved Classification Threshold:** `{m_meta['classification_threshold']:.2f}`\n"
+                f"- **Dataset SHA-256:** `{meta['sha256']}`"
+            )
 
     render_disclaimer()
 
