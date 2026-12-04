@@ -36,3 +36,7 @@ Desktop.ini
 *.log
 *.tmp
 *.bak
+
+# Unrelated Node.js artifacts
+node_modules/
+package-lock.json
