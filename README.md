@@ -6,10 +6,10 @@ University Machine Learning Mini Project built on the IBM HR Analytics Employee 
 
 ## Project Team & Assigned Responsibilities
 
-- **Prakarsh Upadhyay** — Team lead, core ML implementation and integration
-- **Om Pandey** — Dataset research, problem statement and documentation
-- **Sparsh Agrawal** — Preprocessing, feature engineering, EDA and visualizations
-- **Shivam Gupta** — Algorithms, model evaluation, testing and application demonstration
+- **Prakarsh Upadhyay** — Team lead, core ML implementation and integration.
+- **Om Pandey** — Dataset research, problem statement and documentation.
+- **Sparsh Agrawal** — Preprocessing, feature engineering, EDA and visualizations.
+- **Shivam Gupta** — Algorithms, model evaluation, testing and application demonstration.
 
 *(Responsibilities above reflect each team member's assigned presentation and project focus area.)*
 
